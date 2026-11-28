@@ -11,8 +11,8 @@
  *               game over, and the title; 0, 1, 2, 5, $C, $D the attract mode)
  *      $101978  the stage of the loop, 0-5 (6: between the loops, and the ending)    $10197A  the loop, 0/1
  *      $101965  player 1's lives, the one in play counted (a byte)
- *      $102C8C / $102CCC  the ships' records: +0 bit 15 in play; +$20 / +$22 the power of the style's own weapon and
- *               of the other (0-4, 4 MAX); +$24 the bombs (high byte) and the most it can carry (low byte, 3-6)
+ *      $102C8C / $102CCC  the ships' records: +0 bit 15 in play; +$20 / +$22 the power of the shot and of the laser
+ *               (0-4, 4 MAX; whichever the style); +$24 the bombs (high byte) and the most it can carry (low byte, 3-6)
  *      $101754 / $101758  the ship (0-2: types A, B, C)    $101756 / $10175A  the style (0 shot, 1 laser)
  *      $10161E / $101622  the scores (BCD, without the last digit the game shows: the continues)
  *      $101842  player 1's best hit combo of the game (the table's MAX HIT)
@@ -39,8 +39,9 @@
 #define GM_LIVES        0x101965u
 #define GM_RECORD_1     0x102C8Cu
 #define GM_RECORD_STEP  0x40u
-#define GM_OWN_POWER    0x20u       /* (in the record: $102CAC) */
-#define GM_OTHER_POWER  0x22u
+#define GM_SHOT_POWER   0x20u       /* (in the record: $102CAC; the shot's whatever the style, as the shot's own code
+                                       reads it, func_0069BC) */
+#define GM_LASER_POWER  0x22u
 #define GM_BOMBS        0x24u       /* ($102CB0: the bombs, then the most) */
 #define GM_SHIP_1       0x101754u
 #define GM_STYLE_1      0x101756u

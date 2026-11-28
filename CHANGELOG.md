@@ -12,7 +12,7 @@ notes). The release zip carries this file as `CHANGES.txt`.
   arcade's wiring does). On by default; CONTROLS > OPPOSITE DIRS (LAST WINS or BOTH), or `last_direction_wins` in
   `ddonpach.ini`. (GitHub issue #3)
 - **CRT CURVE**: SETTINGS > GRAPHICS > CRT CURVE sets the CRT look's curve on its own: FLAT keeps the CRT's lines,
-  phosphor stripes and glow on a flat screen; LIGHT or FULL; AS CRT (the default) is the curve of the CRT level
+  phosphor stripes and glow on a flat screen; or 10% to 100%; AS CRT (the default) is the curve of the CRT level
   chosen, as before. From DonPachi Recomp's issue #6.
 
 - **BACKGROUND DIM**: SETTINGS > GRAPHICS > BACKGROUND DIM darkens the stages' backgrounds, OFF or 10% to 70%, so
@@ -21,6 +21,9 @@ notes). The release zip carries this file as `CHANGES.txt`.
   the ini. The picture only: the game, replays and the slowdown are the same. (GitHub issue #4)
 
 ### Changed
+- **CRT as a percentage**: SETTINGS > GRAPHICS > CRT is OFF or 10% to 100% in steps of 10 (it was OFF, LIGHT
+  or FULL), and `crt` in `ddonpach.ini` takes any number from 0 to 100 for a look between the steps. An ini
+  that still says `light` or `full` reads as 60% or 100%, the same look as before.
 - **The menus' entries fit their pages**: a page with more entries than fit puts them a little closer together, so
   none runs into the hints at the foot, and a label too long for its value is cut short rather than running into
   it.
@@ -32,6 +35,12 @@ notes). The release zip carries this file as `CHANGES.txt`.
 - **The port's shared parts now come from Cave68kSDK** (its port kit, `runtime/port`): the scalers, the CRT look,
   the gadget panels' drawing and font, where your files are kept, background saving and the updater, the same code
   as before (built to the same machine code), now shared with DonPachi Recomp.
+
+### Fixed
+- **The power with the laser style**: the side panels and the SHIP gadget showed the shot's power as the laser's and
+  the laser's as the shot's when the laser style was chosen (the shot style was right). The game keeps the shot's
+  power and the laser's in the same two places whichever the style; read that way now. The statistics' power-ups
+  are counted from both too (with the shot at MAX, a laser's power-up was missed).
 
 ## v0.7.0 (2026-11-26)
 

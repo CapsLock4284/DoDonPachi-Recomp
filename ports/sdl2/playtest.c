@@ -19,8 +19,8 @@
 
 #define GUARD           0x102CCAu   /* player 1's time without harm (a byte: the game counts it down) */
 #define GUARD_HELD      0x80u
-#define OWN_POWER       0x102CACu   /* player 1's weapons' power, 0-4 (words: game_memory.h's record +$20, +$22) */
-#define OTHER_POWER     0x102CAEu
+#define SHOT_POWER      0x102CACu   /* player 1's shot's and laser's power, 0-4 (words: game_memory.h's record +$20, +$22) */
+#define LASER_POWER     0x102CAEu
 #define MAX_POWER       4u
 #define PLACE_STEADY    30L         /* a place counted once the stage and loop have held it this long */
 #define FRAMES_A_SECOND 57.55
@@ -274,8 +274,8 @@ int playtest_frame(void)
 		*cave_work_ram_byte(GUARD) = GUARD_HELD;
 		if (gm_flying(0))
 		{
-			set_word(OWN_POWER, MAX_POWER);
-			set_word(OTHER_POWER, MAX_POWER);
+			set_word(SHOT_POWER, MAX_POWER);
+			set_word(LASER_POWER, MAX_POWER);
 		}
 	}
 	switch (phase)

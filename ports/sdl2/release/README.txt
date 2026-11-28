@@ -92,7 +92,8 @@ FEATURES
   - Difficulty (GAME OPTIONS > DIFFICULTY): the arcade's own, from EASY to VERY
     HARD, without going into the test menu (it takes effect after F3 or a restart)
   - A CRT look (SETTINGS > GRAPHICS > CRT): a curved arcade screen with its
-    scanlines, phosphor stripes and glow
+    scanlines, phosphor stripes and glow, from 10% to 100%, with its curve set
+    on its own in CRT CURVE
   - Pixel-art filters (SETTINGS > GRAPHICS > FILTER): Scale2x, Scale3x, xBR 2x,
     3x and 4x, and MMPX, smoothing the picture's edges while keeping it sharp;
     BY LAYER runs it on each of the game's layers and its sprites on their own,

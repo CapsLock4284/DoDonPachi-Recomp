@@ -18,7 +18,7 @@ game_watch_state game_watch;
 
 static struct
 {
-	unsigned mode, lives, bombs, bomb_most, own_power, bees;
+	unsigned mode, lives, bombs, bomb_most, power, bees;
 	uint32_t next_extend;
 	bool flying, boss_music;
 } last;
@@ -100,7 +100,9 @@ void game_watch_frame(bool counts)
 	{
 		const uint32_t record = gm_record(0);
 		const unsigned lives = gm_byte(GM_LIVES), bombs = gm_byte(record + GM_BOMBS);
-		const unsigned bomb_most = gm_byte(record + GM_BOMBS + 1u), own = gm_word(record + GM_OWN_POWER);
+		const unsigned bomb_most = gm_byte(record + GM_BOMBS + 1u);
+		const unsigned shot = gm_word(record + GM_SHOT_POWER), beam = gm_word(record + GM_LASER_POWER);
+		const bool laser = gm_word(GM_STYLE_1) == 1u;
 		const unsigned bees = gm_word(GM_BEES);
 		const bool flying = gm_flying(0);
 		const uint32_t next_extend = (uint32_t)gm_word(GM_NEXT_EXTEND) << 16 | gm_word(GM_NEXT_EXTEND + 2u);
@@ -130,7 +132,7 @@ void game_watch_frame(bool counts)
 				g->bomb_used = true;
 				g->stage_bombs++;
 			}
-			if (own > last.own_power && lives == last.lives)
+			if (shot + beam > last.power && lives == last.lives)
 				g->powered_up = true;
 			if (bees > last.bees)
 			{
@@ -151,7 +153,7 @@ void game_watch_frame(bool counts)
 		last.lives = lives;
 		last.bombs = bombs;
 		last.bomb_most = bomb_most;
-		last.own_power = own;
+		last.power = shot + beam;
 		last.bees = bees;
 		last.flying = flying;
 		g->play_frames++;
@@ -159,11 +161,11 @@ void game_watch_frame(bool counts)
 		if (gm_flying(1) && flying)
 			g->stage_two_players = true;
 		g->ship = (int)(gm_word(GM_SHIP_1) % 3u);
-		g->laser = gm_word(GM_STYLE_1) == 1u;
+		g->laser = laser;
 		g->score = gm_bcd(GM_SCORE_1);
 		g->max_hit = gm_word(GM_MAX_HIT_1);
-		g->own_power = own;
-		g->other_power = gm_word(record + GM_OTHER_POWER);
+		g->own_power = laser ? beam : shot;
+		g->other_power = laser ? shot : beam;
 		g->bombs = bombs;
 		g->bomb_most = bomb_most;
 	}

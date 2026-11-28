@@ -54,8 +54,8 @@ static const uint32_t rank_colours[5] = { GOLD, MAGENTA, ORANGE, GREEN, CYAN };
 #define SHIP        0x101754u   /* ($101758 player 2's) */
 #define STYLE       0x101756u   /* ($10175A) */
 #define RECORD      0x102C8Cu   /* (+$40 player 2's: the power and bombs below too) */
-#define OWN_POWER   0x102CACu
-#define OTHER_POWER 0x102CAEu
+#define SHOT_POWER  0x102CACu   /* (the shot's and the laser's, whichever the style: game_memory.h) */
+#define LASER_POWER 0x102CAEu
 #define BOMBS       0x102CB0u
 #define STAGE       0x101978u
 #define LOOP        0x10197Au
@@ -755,7 +755,8 @@ static void draw_left(panel *p)
 	const unsigned step = PLAYER_STEP * (unsigned)run.player;
 	const unsigned ship = word(SHIP + 4u * (unsigned)run.player) % 3u;
 	const bool laser = word(STYLE + 4u * (unsigned)run.player) == 1u;
-	const unsigned own = word(OWN_POWER + step), other = word(OTHER_POWER + step);
+	const unsigned shot = word(SHOT_POWER + step), beam = word(LASER_POWER + step);
+	const unsigned own = laser ? beam : shot, other = laser ? shot : beam;
 	const unsigned bombs = byte_at(BOMBS + step), most = byte_at(BOMBS + step + 1u);
 	char text[32];
 
@@ -1456,8 +1457,8 @@ void widgets_view_now(widgets_view *v)
 	v->player = player;
 	v->ship = (int)(word(SHIP + 4u * (unsigned)player) % 3u);
 	v->laser = word(STYLE + 4u * (unsigned)player) == 1u;
-	v->own_power = word(OWN_POWER + step);
-	v->other_power = word(OTHER_POWER + step);
+	v->own_power = word((v->laser ? LASER_POWER : SHOT_POWER) + step);
+	v->other_power = word((v->laser ? SHOT_POWER : LASER_POWER) + step);
 	v->bombs = byte_at(BOMBS + step);
 	v->bombs_most = byte_at(BOMBS + step + 1u);
 	v->rank = word(RANK) & 0xFFu;

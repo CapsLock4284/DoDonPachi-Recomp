@@ -24,8 +24,8 @@
 #define SCORE       0x10161Eu   /* (BCD long) */
 #define LIVES       0x101965u   /* (byte) the one in play counted */
 #define BOMBS       0x102CB0u   /* (byte) the bombs, the next the most the ship carries */
-#define OWN_POWER   0x102CACu   /* the style's own weapon's, 0-4 */
-#define OTHER_POWER 0x102CAEu
+#define SHOT_POWER  0x102CACu   /* the shot's, 0-4 (whichever the style) */
+#define LASER_POWER 0x102CAEu   /* the laser's */
 #define HUD_HIGH    0x101626u   /* the HIGH the game shows (a BCD long) */
 #define HUD_DIGIT   0x101750u   /* its last digit: the continues its holder used, a tile ($100 + them) */
 #define ARRIVAL_GUARD 0xB4u   /* (180 frames: the game counts the guard down a frame at a time) */
@@ -155,8 +155,8 @@ const char *training_prepare(const training_setup *setup)
 			{
 				/* 1-1 on the way to another stage: the ship firing at MAX, so its boss goes down in seconds (not
 				   firing, the boss leaves only when its time is out: about 3 minutes of the game's) */
-				set_word(OWN_POWER, TRAINING_MAX_POWER);
-				set_word(OTHER_POWER, TRAINING_MAX_POWER);
+				set_word(SHOT_POWER, TRAINING_MAX_POWER);
+				set_word(LASER_POWER, TRAINING_MAX_POWER);
 				set_word(SCORE, 0);
 				set_word(SCORE + 2u, 0);
 				held = frame % 4 < 2 ? CAVE_BUTTON1 : 0u;
@@ -180,8 +180,8 @@ const char *training_prepare(const training_setup *setup)
 					{
 						/* (5 and 6's way to their boss: the ship firing at MAX, as a player does, or the enemies
 						   left alive wait at the WARNING, firing where the ship comes in: a miss at once) */
-						set_word(OWN_POWER, TRAINING_MAX_POWER);
-						set_word(OTHER_POWER, TRAINING_MAX_POWER);
+						set_word(SHOT_POWER, TRAINING_MAX_POWER);
+						set_word(LASER_POWER, TRAINING_MAX_POWER);
 						set_word(SCORE, 0);    /* (its points kept from the HIGH) */
 						set_word(SCORE + 2u, 0);
 						held = frame % 4 < 2 ? CAVE_BUTTON1 : 0u;
@@ -193,8 +193,8 @@ const char *training_prepare(const training_setup *setup)
 				{
 					/* Hibachi: Hachi shot down on the way (the ship firing all the while, at MAX, from below
 					   its middle), then from Hibachi's WARNING, the boss's music again */
-					set_word(OWN_POWER, TRAINING_MAX_POWER);
-					set_word(OTHER_POWER, TRAINING_MAX_POWER);
+					set_word(SHOT_POWER, TRAINING_MAX_POWER);
+					set_word(LASER_POWER, TRAINING_MAX_POWER);
 					set_word(SCORE, 0);    /* (its points kept from the HIGH) */
 					set_word(SCORE + 2u, 0);
 					done = there > HACHI_AFTER && boss_music();
@@ -243,8 +243,8 @@ const char *training_prepare(const training_setup *setup)
 		const int power = setup->power == TRAINING_POWER_ON_PACE ? training_on_pace(setup->stage, setup->point)
 			: setup->power;
 
-		set_word(OWN_POWER, (unsigned)power);
-		set_word(OTHER_POWER, (unsigned)power);
+		set_word(SHOT_POWER, (unsigned)power);
+		set_word(LASER_POWER, (unsigned)power);
 	}
 	/* 3 seconds without harm, as the game gives after a life (it counts it down, the ship blinking): what the way
 	   here left on the screen (enemies the unseen run never shot, their bullets) can't take a life as play begins */
