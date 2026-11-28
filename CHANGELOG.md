@@ -6,6 +6,10 @@ notes). The release zip carries this file as `CHANGES.txt`.
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.8.0 (2026-11-28)
+
 ### Added
 - **The last direction pressed wins**: left and right held together (or up and down), the one pressed last moves
   you, and the other again once it is let go, as a keyboard player expects (it used to stop the ship, as the
@@ -14,11 +18,14 @@ notes). The release zip carries this file as `CHANGES.txt`.
 - **CRT CURVE**: SETTINGS > GRAPHICS > CRT CURVE sets the CRT look's curve on its own: FLAT keeps the CRT's lines,
   phosphor stripes and glow on a flat screen; or 10% to 100%; AS CRT (the default) is the curve of the CRT level
   chosen, as before. From DonPachi Recomp's issue #6.
-
 - **BACKGROUND DIM**: SETTINGS > GRAPHICS > BACKGROUND DIM darkens the stages' backgrounds, OFF or 10% to 70%, so
-  the bullets stand out more; the ships, bullets, items and the score stay as they are. A few big enemies are drawn as part
-  of the background, and dim with it. Also `background_dim` in
-  the ini. The picture only: the game, replays and the slowdown are the same. (GitHub issue #4)
+  the bullets stand out more; the ships, bullets, items and the score stay as they are. A few big enemies are drawn
+  as part of the background, and dim with it. Also `background_dim` in `ddonpach.ini`. The picture only: the game,
+  replays and the slowdown are the same. (GitHub issue #4)
+- **A build for Macs with Apple Silicon** (moopa, pull request #5): `tools/make_macos_app.sh` builds DoDonPachi.app
+  on a Mac (Xcode, Homebrew's cmake and sdl2-compat), with its own icon; its files are kept in
+  `~/Library/Application Support/DoDonPachi`. Not in this release's downloads: built on a Mac from the source, and
+  without the in-game updater there.
 
 ### Changed
 - **CRT as a percentage**: SETTINGS > GRAPHICS > CRT is OFF or 10% to 100% in steps of 10 (it was OFF, LIGHT
