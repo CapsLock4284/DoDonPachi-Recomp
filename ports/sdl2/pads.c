@@ -9,6 +9,7 @@
 #include "pads.h"
 
 #include "cave/machine.h"
+#include "paths.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,12 +18,16 @@
 #define AXIS_HALF   16384    /* an axis or trigger past half way: held */
 #define AXIS_MOVED  24576    /* an axis this far from where it rests: bound on the controls page */
 
-void pads_load_mappings(const char *folder)
+void pads_load_mappings(void)
 {
 	char path[1024];
 	int added;
 
-	snprintf(path, sizeof(path), "%sgamecontrollerdb.txt", folder);
+#ifdef __APPLE__
+	paths_find("gamecontrollerdb.txt", path, sizeof(path));
+#else
+	snprintf(path, sizeof(path), "%sgamecontrollerdb.txt", paths_folder());
+#endif
 	added = SDL_GameControllerAddMappingsFromFile(path);
 	if (added >= 0)
 		fprintf(stderr, "gamepads: %d layouts from %s\n", added, path);

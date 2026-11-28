@@ -35,7 +35,7 @@ typedef struct
 
 /* gamecontrollerdb.txt in 'folder', when it is there: SDL's layouts for more devices (before SDL's devices are
    looked at: call it before SDL_Init's events are read) */
-void pads_load_mappings(const char *folder);
+void pads_load_mappings(void);
 
 /* SDL_JOYDEVICEADDED: the device opened for the first player without one (true), or left (a third device, one
    already open, or one with no stick, d-pad or buttons to speak of: a keyboard's or headset's controls) */

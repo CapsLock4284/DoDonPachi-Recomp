@@ -27,15 +27,17 @@ You need your own ROM set: MAME's `ddonpach` (International, Master Ver. 97/02/0
 ## Download and play
 
 1. Get the latest release from [**Releases**](https://github.com/CapsLock4284/DoDonPachi-Recomp/releases/latest):
-   `DoDonPachi-x.y.z-win64.zip` for Windows, `DoDonPachi-x.y.z-linux-x64.tar.gz` for Linux.
+   `DoDonPachi-x.y.z-win64.zip` for Windows, `DoDonPachi-x.y.z-linux-x64.tar.gz` for Linux and `DoDonPachi-x.y.z-macos-arm64.zip` for Mac.
 2. **Windows:** unzip it somewhere you can write to (not inside *Program Files*) and run `ddonpach.exe`.
    Windows may show *"Windows protected your PC"* because the program isn't signed: click **More info → Run anyway**.<br>
    **Linux:** unpack it (`tar xzf DoDonPachi-x.y.z-linux-x64.tar.gz`) and run `./ddonpach`. It uses the system's SDL2
    (`sudo apt install libsdl2-2.0-0` on Debian/Ubuntu, `libsdl2-compat` on Ubuntu 25.10 and later, `dnf install SDL2`
-   on Fedora, `pacman -S sdl2` on Arch, if it isn't there already).
+   on Fedora, `pacman -S sdl2` on Arch, if it isn't there already).<br>
+   **Mac**: unzip it (`DoDonPachi-x.y.z-macos-arm64.zip`). Drag DoDonPachi to the Applications folder. The app has no developer signature and will show a warning on first launch. To open it, try launching it, then go to **System Settings → Privacy & Security** and click **Open Anyway**. You only need to do this once.
 3. On the first run a window asks for the ROM set: drag `ddonpach.zip` onto it. The game extracts what it needs once
    (`ddonpach.dat`, beside the program); after that the .zip isn't needed. From then on the game offers each new
    version itself (UPDATE TO V... on the main menu).
+
 
 **The Japanese version:** VERSION on the main menu switches to MAME's `ddonpachj` (Japan, Master Ver. 97/02/05). It
 has its own program chips only (`u27.bin`, `u26.bin`); a merged `ddonpach.zip` has them inside (in `ddonpachj/`), so
@@ -86,6 +88,8 @@ is the same: `tools/version_map.py`); the build puts it in the game beside the o
 python tools/decompile.py --set japan # the Japanese program's C, into src_jpn/
 ```
 
+### Windows / Linux
+
 Then build the game in a window (CMake, a C compiler, and SDL2: on Windows its development package,
 `SDL2-devel-2.x.x-VC.zip`, unpacked in `build/downloads/sdl2`; on Linux the system's, e.g. `libsdl2-dev`):
 
@@ -98,6 +102,27 @@ cmake --build build/linux -j                          # build/bin-linux/ddonpach
 
 On its first run the game reads the ROM set from `rom/` (or asks for it to be dropped on its window) and keeps its
 contents in `ddonpach.dat` beside the program; it reads that from then on.
+
+### macOS (Apple Silicon)
+
+Install Xcode 26 or newer for the Icon Composer asset compiler. Install CMake and the SDL2 compatibility library
+with Homebrew.
+
+```sh
+brew install cmake sdl2-compat
+```
+
+After generating `src/` as described above, run the build script from the repository root.
+
+```sh
+sh tools/make_macos_app.sh
+```
+
+The script builds a native `arm64` app and bundles the SDL libraries and macOS icon. It creates `DoDonPachi.app`
+under `build/macos-arm64-app/DoDonPachi-x.y.z-macos-arm64/` and `DoDonPachi-x.y.z-macos-arm64.zip` under `release/`.
+
+Open `DoDonPachi.app` and drag your own `ddonpach.zip` onto the game's first-run window. The game keeps its extracted
+ROM data, settings, and saves in `~/Library/Application Support/DoDonPachi`.
 
 ## Playing
 

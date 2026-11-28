@@ -15,3 +15,7 @@ __pycache__/
 /CLAUDE.md
 # the test tools, built on Linux or WSL (tests/build.sh)
 /tests/bin/
+# The macOS icon is a source package. Some global ignore files exclude Finder's Icon files.
+!/ports/sdl2/icon/
+!/ports/sdl2/icon/ddonpach-mac.icon/
+!/ports/sdl2/icon/ddonpach-mac.icon/**
