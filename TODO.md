@@ -31,7 +31,7 @@ full, so no label or value may run into another.
       +$22 the laser's whichever the style (the shot's code, func_0069BC, reads +$20; a miss in loop 1 keeps the
       style's weapon a level down and the other at 0: func_00659E), not the style's own and the other's; the panels
       and the SHIP gadget had them swapped with the laser style. Seen in a run (type C both styles, misses, the MAX
-      item). Left: the bombs read 127/136 for the continue's last few frames (the record cleared); shown that briefly
+      item). The bombs read 127/136 for the continue's last few frames (the record cleared): shown as - then, both panels
 - [x] A release of each game with them: DonPachi Recomp v0.17.0 (closes #6), DoDonPachi Recomp v0.8.0 (closes #3
       and #4; with moopa's Mac build, #5), 28-11-2026. ESP Ra.De. Recomp's first release still to come
 

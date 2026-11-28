@@ -463,7 +463,10 @@ static void draw_ship(gcanvas *c, const widgets_view *v, float x, float y, float
 		pips(c, &b, at, 3.0f, 5, on ? (int)level + 1 : 0, ORANGE, GOLD);
 		at += 5.0f;
 	}
-	snprintf(text, sizeof(text), "%u / %u", v->bombs, v->bombs_most);
+	if (v->bombs_most)
+		snprintf(text, sizeof(text), "%u / %u", v->bombs, v->bombs_most);
+	else
+		snprintf(text, sizeof(text), "-");    /* (not known: widgets_view_now) */
 	row(c, &b, at, "BOMBS", on ? LABEL : DIM, on ? text : "-", on ? NUMBER : DIM);
 	at += VALUE + 1.0f;
 	pips(c, &b, at, 3.0f, v->bombs_most >= 3u && v->bombs_most <= 6u ? (int)v->bombs_most : 3, on ? (int)v->bombs : 0,

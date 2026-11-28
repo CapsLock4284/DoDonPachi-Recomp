@@ -770,9 +770,14 @@ static void draw_left(panel *p)
 	draw_power(p, 78, laser ? "SHOT" : "LASER", showing ? other : 0u, showing);
 	/* the bombs */
 	put_text(p, 8, 102, "BOMBS", showing ? WHITE : DIM, 1);
-	snprintf(text, sizeof(text), "%u/%u", showing ? bombs : 0u, showing ? most : 0u);
+	/* (only while the record holds them: the continue's last frames clear it, and these read 127/136 there) */
+	const bool bombs_known = most >= 3u && most <= 6u && bombs <= most;
+	if (showing && bombs_known)
+		snprintf(text, sizeof(text), "%u/%u", bombs, most);
+	else
+		snprintf(text, sizeof(text), showing ? "-" : "0/0");
 	put_right(p, 102, text, showing ? WHITE : DIM, 1);
-	pips(p, 112, 6, most >= 3u && most <= 6u ? (int)most : 3, showing ? (int)bombs : 0, YELLOW, YELLOW);
+	pips(p, 112, 6, bombs_known ? (int)most : 3, showing && bombs_known ? (int)bombs : 0, YELLOW, YELLOW);
 
 	/* the board's speed: the game's frames a second now (the board's 57.55, less its frames of slowdown in the last
 	   second), and the slowdown now, this stage and this game */
@@ -1461,6 +1466,8 @@ void widgets_view_now(widgets_view *v)
 	v->other_power = word((v->laser ? SHOT_POWER : LASER_POWER) + step);
 	v->bombs = byte_at(BOMBS + step);
 	v->bombs_most = byte_at(BOMBS + step + 1u);
+	if (v->bombs_most < 3u || v->bombs_most > 6u || v->bombs > v->bombs_most)
+		v->bombs = v->bombs_most = 0u;    /* (the record cleared: the continue's last frames read 127/136) */
 	v->rank = word(RANK) & 0xFFu;
 	if (v->rank > RANK_MOST)
 		v->rank = RANK_MOST;

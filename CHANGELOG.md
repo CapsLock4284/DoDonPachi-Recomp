@@ -6,7 +6,9 @@ notes). The release zip carries this file as `CHANGES.txt`.
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+- **The bombs on the side panels as a continue runs out**: for its last few frames they read nonsense (127/136, the
+  game clearing them); they show - there now.
 
 ## v0.8.0 (2026-11-28)
 
