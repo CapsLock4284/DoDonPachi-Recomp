@@ -6,7 +6,22 @@ notes). The release zip carries this file as `CHANGES.txt`.
 
 ## Unreleased
 
+### Added
+- **The last direction pressed wins**: left and right held together (or up and down), the one pressed last moves
+  you, and the other again once it is let go, as a keyboard player expects (it used to stop the ship, as the
+  arcade's wiring does). On by default; CONTROLS > OPPOSITE DIRS (LAST WINS or BOTH), or `last_direction_wins` in
+  `ddonpach.ini`. (GitHub issue #3)
+- **CRT CURVE**: SETTINGS > GRAPHICS > CRT CURVE sets the CRT look's curve on its own: FLAT keeps the CRT's lines,
+  phosphor stripes and glow on a flat screen; LIGHT or FULL; AS CRT (the default) is the curve of the CRT level
+  chosen, as before. From DonPachi Recomp's issue #6.
+
 ### Changed
+- **The menus' entries fit their pages**: a page with more entries than fit puts them a little closer together, so
+  none runs into the hints at the foot, and a label too long for its value is cut short rather than running into
+  it.
+- **Cave68kSDK brought up to date** (its newest runtime, shared with DonPachi Recomp and ESP Ra.De. Recomp): the
+  same game, frame for frame and slowdown for slowdown (300,000 VBLANKs through both loops checked against the last
+  one).
 - **SESSION counts player 2 joining as a credit**, as starting a game and each continue already were.
 - **Screenshots in the README**: the gadget panels and the classic ones.
 - **The port's shared parts now come from Cave68kSDK** (its port kit, `runtime/port`): the scalers, the CRT look,
