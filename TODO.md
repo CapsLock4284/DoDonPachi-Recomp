@@ -1,5 +1,31 @@
 # TODO
 
+## Players' requests (GitHub issues, 28-11-2026: first on the list)
+
+In this order; each goes to all three games (DonPachi, DoDonPachi, ESP Ra.De.): the CRT and the background dimming
+in Cave68kSDK's port kit and drawing, the inputs in each port. New menu entries kept short: the menus are getting
+full, so no label or value may run into another.
+
+- [x] **The CRT's curve on its own** (DonPachi Recomp #6, Saul-Santana): GRAPHICS > CRT CURVE (AS CRT, FLAT,
+      LIGHT, FULL) beside CRT, so FULL's lines, stripes and glow can be had on a flat screen; by default the curve its
+      CRT level has now (Cave68kSDK `port/crt.c`: crt_set_curve). DonPachi's tried and pushed by the owner
+      (28-11-2026); DoDonPachi's and ESP Ra.De.'s the same code, to try
+- [x] **The menus' entries fit their pages** (the owner: the menus getting full): a page with more entries than fit
+      puts them closer together (never under 10 pixel lines apart), so none runs into the hints at the foot (the
+      GRAPHICS and CONTROLS pages did), and a label too long for its value is cut short with a '.' (28-11-2026)
+- [x] **The last direction pressed wins** (DoDonPachi Recomp #3, Chvddling): left and right held together, the one
+      pressed last counts (the other again when it is let go), the same for up and down; keys and gamepads together;
+      on by default, CONTROLS > OPPOSITE DIRS (LAST WINS / BOTH: the board's own way), [game] last_direction_wins;
+      in all three ports' read_keys (28-11-2026), to try
+- [x] DonPachi and DoDonPachi on the newest Cave68kSDK (with ESP Ra.De.'s VBLANK fix): their slowdown the same as
+      before, every frame (DonPachi 200,000 VBLANKs, DoDonPachi 300,000 through both loops, old and new runtime)
+- [x] **The backgrounds dimmed** (DoDonPachi Recomp #4, Chvddling): GRAPHICS > BACKGROUND DIM, OFF or 10-70%
+      (Cave68kSDK video_set_dim, 28-11-2026): the layers darkened before the sprites go over them. DonPachi and
+      DoDonPachi dim layers 0 and 1 (layer 2 is their text, and DoDonPachi's life bar frame; a few big enemies are
+      background tiles and dim with it); ESP Ra.De. all three (its score and text are sprites). Checked on pictures
+      of each at 50%; to try
+- [ ] A release of each game with them (DonPachi closes #6, DoDonPachi #3 and #4)
+
 ## Next
 
 - [ ] **The picture and the slowdown against the real MAME** (owner, 23-11-2026: first on the list; the slowdown part

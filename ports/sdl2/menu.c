@@ -86,6 +86,9 @@ enum
 	ITEM_VERSION,                 /* the main menu's version of the game: the World one or the Japanese one */
 	ITEM_FILTER_LAYERS,           /* the filter on each layer and the sprites apart (layer_filter.h) */
 	ITEM_MONITOR,                 /* the monitor the game is on (settings.monitor) */
+	ITEM_CRT_CURVE,               /* the CRT look's curve on its own (crt_set_curve; DonPachi Recomp issue #6) */
+	ITEM_OPPOSITE,                /* the controls': left and right held together, the last pressed wins (issue #3) */
+	ITEM_BG_DIM,                  /* the graphics': the backgrounds dimmed (video_set_dim; issue #4) */
 	ITEM_FAST_FORWARD_KEY = 90,   /* the hotkeys (both players': [hotkeys]): fast forward, save state, load state */
 	ITEM_SAVE_STATE_KEY, ITEM_LOAD_STATE_KEY, ITEM_SLOT_PREVIOUS_KEY, ITEM_SLOT_NEXT_KEY,
 	ITEM_ACTION = 100,            /* + an action: a player's key and button for it */
@@ -105,7 +108,7 @@ static const char *const item_labels[] = {
 	"RETRY TRAINING", "TRAINING MENU", "REPLAYS", "WATCH", "DELETE", "YES, DELETE IT", "NO", "YES", "NO",
 	"STOP REPLAY", "HITBOX", "AURA", "ACHIEVEMENTS", "STATISTICS", "UPDATE", "YES, UPDATE", "NOT NOW",
 	"CHECK FOR UPDATES", "DIFFICULTY", "SOUND", "MUSIC", "EFFECTS", "VOICES", "SPEED", "BULLETS", "VERSION: WORLD",
-	"BY LAYER", "MONITOR"
+	"BY LAYER", "MONITOR", "CRT CURVE", "OPPOSITE DIRS", "BACKGROUND DIM"
 };
 
 static const char *const action_labels[ACTIONS] = {
@@ -291,7 +294,7 @@ static void build_items(void)
 	else if (page == PAGE_GRAPHICS)
 	{
 		static const int graphics_items[] = { ITEM_SCALING, ITEM_SMOOTH, ITEM_FILTER, ITEM_FILTER_LAYERS,
-			ITEM_SCANLINES, ITEM_CRT,
+			ITEM_SCANLINES, ITEM_CRT, ITEM_CRT_CURVE, ITEM_BG_DIM,
 			ITEM_VSYNC, ITEM_RENDERER, ITEM_FPS, ITEM_PANELS, ITEM_ROTATE, ITEM_SCALE, ITEM_FULLSCREEN, ITEM_MONITOR, ITEM_BACK };
 
 		add_items(graphics_items, sizeof(graphics_items) / sizeof(graphics_items[0]));
@@ -303,6 +306,7 @@ static void build_items(void)
 		for (int item = ITEM_FAST_FORWARD_KEY; item <= ITEM_SLOT_NEXT_KEY; item++)
 			items[item_count++] = item;
 		items[item_count++] = ITEM_DEADZONE;
+		items[item_count++] = ITEM_OPPOSITE;
 		items[item_count++] = ITEM_DEFAULTS;
 		items[item_count++] = ITEM_BACK;
 	}
@@ -545,6 +549,9 @@ static void change(int item, int step, bool wrap)
 		host.apply_window();
 		break;
 	}
+	case ITEM_OPPOSITE:
+		in_use->last_direction_wins = file->last_direction_wins = !in_use->last_direction_wins;
+		break;
 	case ITEM_DEADZONE:
 		in_use->stick_dead[player] = file->stick_dead[player] =
 			wrap && in_use->stick_dead[player] >= 95 ? 5 : clamp(in_use->stick_dead[player] + step * 5, 5, 95);
@@ -568,6 +575,12 @@ static void change(int item, int step, bool wrap)
 		break;
 	case ITEM_CRT:
 		in_use->crt = file->crt = cycle(in_use->crt, 3, step, wrap);
+		break;
+	case ITEM_CRT_CURVE:
+		in_use->crt_curve = file->crt_curve = cycle(in_use->crt_curve + 1, 4, step, wrap) - 1;
+		break;
+	case ITEM_BG_DIM:
+		in_use->background_dim = file->background_dim = cycle(in_use->background_dim / 10, 8, step, wrap) * 10;
 		break;
 	case ITEM_STATE_SLOT:
 		host.state_slot(step);
@@ -1512,6 +1525,9 @@ static void item_value(int item, char *out, size_t size)
 	case ITEM_DEADZONE:
 		snprintf(out, size, "%d%%", s->stick_dead[player]);
 		break;
+	case ITEM_OPPOSITE:
+		snprintf(out, size, "%s", s->last_direction_wins ? "LAST WINS" : "BOTH");
+		break;
 	case ITEM_SCALING:
 		snprintf(out, size, "%s", settings_scaling_names[s->scaling]);
 		break;
@@ -1531,6 +1547,19 @@ static void item_value(int item, char *out, size_t size)
 		break;
 	case ITEM_CRT:
 		snprintf(out, size, "%s", settings_crt_names[s->crt]);
+		break;
+	case ITEM_CRT_CURVE:
+	{
+		static const char *const shown[4] = { "AS CRT", "FLAT", "LIGHT", "FULL" };
+
+		snprintf(out, size, "%s", shown[s->crt_curve + 1]);
+		break;
+	}
+	case ITEM_BG_DIM:
+		if (s->background_dim)
+			snprintf(out, size, "%d%%", s->background_dim);
+		else
+			snprintf(out, size, "OFF");
 		break;
 	case ITEM_STATE_SLOT:
 	{
@@ -1572,6 +1601,17 @@ static void item_value(int item, char *out, size_t size)
 		}
 		break;
 	}
+}
+
+/* A gap above the entry at 'index' of the page's list (a group's first: QUIT, MAIN MENU, BACK, SCALE, ...) */
+static bool gap_before(int index)
+{
+	const int item = items[index];
+
+	return (item == ITEM_QUIT && !(index > 0 && items[index - 1] == ITEM_MAIN_MENU)) || item == ITEM_MAIN_MENU
+		|| item == ITEM_BACK || item == ITEM_FAST_FORWARD_KEY || item == ITEM_DEADZONE
+		|| item == ITEM_SCALE || item == ITEM_SAVE_STATE || item == ITEM_GAME
+		|| item == ITEM_T_START || (item == ITEM_SOUND && index > 0 && items[index - 1] == ITEM_TRAINING_MENU);
 }
 
 static void put_hints(uint32_t *out, const char *first, const char *second)
@@ -1861,6 +1901,12 @@ static const char *item_help(int item)
 	case ITEM_CRT:
 		return "THE ARCADE MONITOR'S LOOK: A CURVED SCREEN, ITS LINES, PHOSPHOR STRIPES AND GLOW. LIGHT OR FULL. "
 			"IT HAS ITS OWN LINES (SCANLINES IS LEFT ASIDE). BEST IN FULL SCREEN.";
+	case ITEM_BG_DIM:
+		return "THE STAGES' BACKGROUNDS DARKER, BY 10% STEPS UP TO 70%: THE BULLETS EASIER TO SEE. THE SHIPS, THE "
+			"BULLETS AND THE SCORE STAY AS THEY ARE. (A FEW BIG ENEMIES ARE PART OF THE BACKGROUND, AND DIM WITH IT.)";
+	case ITEM_CRT_CURVE:
+		return "THE CRT LOOK'S CURVE ON ITS OWN: FLAT KEEPS ITS LINES, STRIPES AND GLOW ON A FLAT SCREEN. AS CRT: THE "
+			"CURVE OF THE CRT LEVEL CHOSEN.";
 	case ITEM_VSYNC:
 		return "SHOWS EACH PICTURE IN STEP WITH YOUR SCREEN: NO TEARING, MAYBE A LITTLE MORE LAG.";
 	case ITEM_FPS:
@@ -1877,6 +1923,9 @@ static const char *item_help(int item)
 			"THE CONTROLS, THE STAGE'S ACHIEVEMENTS) AS BLUE GADGETS, SHARP AT YOUR SCREEN'S RESOLUTION.";
 	case ITEM_DEADZONE:
 		return "HOW FAR THE STICK MUST MOVE BEFORE IT COUNTS.";
+	case ITEM_OPPOSITE:
+		return "LEFT AND RIGHT (OR UP AND DOWN) HELD TOGETHER. LAST WINS: THE ONE PRESSED LAST MOVES YOU, THE OTHER AGAIN "
+			"WHEN IT IS LET GO. BOTH: AS THE ARCADE, WHICH STOPS YOU. BOTH PLAYERS.";
 	case ITEM_SAVE_STATE:
 		return "KEEPS THE GAME AS IT IS NOW IN THE CHOSEN SLOT, TO GO BACK TO (F5). NO HIGH SCORES FROM A GAME THAT "
 			"LOADS ONE.";
@@ -2145,11 +2194,26 @@ void menu_draw(const uint32_t *game, uint32_t *out)
 		/* the entries, in pixel lines: 16 apart, the controls page's 12 (18 of them), the game options' 11 (16 of them,
 		   their note above the hints), the graphics page's 14 */
 		const bool listed = page == PAGE_CHEATS || page == PAGE_REPLAYS || page == PAGE_ACHIEVEMENTS || page == PAGE_STATS;
-		const int step = page == PAGE_GAME ? 11 : page == PAGE_CONTROLS ? 12 : listed ? 13
+		int step = page == PAGE_GAME ? 11 : page == PAGE_CONTROLS ? 12 : listed ? 13
 			: page == PAGE_GRAPHICS ? 14 : 16;    /* (the graphics page's 14 entries) */
 		int y = (PANEL_TOP + ((page == PAGE_CHEATS || page == PAGE_REPLAYS) && cheats_total == 0 ? 8
 			: page == PAGE_REPLAY_MENU || page == PAGE_DELETE ? 14 : page == PAGE_SAVE_REPLAY ? 9
 			: page == PAGE_UPDATE ? 19 : 4)) * 8;
+
+		if (!listed && item_count > 1)
+		{
+			/* closer together when a page has more entries than fit above its foot (the game options' note, then
+			   the hints): no entry runs into another, nor into what is under them */
+			const int foot = (PANEL_TOP + PANEL_ROWS - 3) * 8 - 2 - (page == PAGE_GAME ? 26 : 0);
+			int gaps = 0;
+
+			for (int index = 0; index < item_count; index++)
+				gaps += gap_before(index) ? (page == PAGE_CONTROLS ? 6 : 8) : 0;
+			if (y + gaps + (item_count - 1) * step + 8 > foot)
+				step = (foot - y - gaps - 8) / (item_count - 1);
+			if (step < 10)
+				step = 10;    /* (the font's 8 lines and 2 between) */
+		}
 
 		for (int index = 0; index < item_count; index++)
 		{
@@ -2163,18 +2227,27 @@ void menu_draw(const uint32_t *game, uint32_t *out)
 			if (page == PAGE_CHEATS && index < cheats_total
 					&& (index < cheats_shown || index >= cheats_shown + CHEAT_ROWS))
 				continue;    /* (scrolled out of the list) */
-			if ((item == ITEM_QUIT && !(index > 0 && items[index - 1] == ITEM_MAIN_MENU)) || item == ITEM_MAIN_MENU
-					|| item == ITEM_BACK || item == ITEM_FAST_FORWARD_KEY || item == ITEM_DEADZONE
-					|| item == ITEM_SCALE || item == ITEM_SAVE_STATE || item == ITEM_GAME
-					|| item == ITEM_T_START || (item == ITEM_SOUND && index > 0 && items[index - 1] == ITEM_TRAINING_MENU))
+			if (gap_before(index))
 				y += page == PAGE_CONTROLS ? 6 : 8;    /* (a gap before them) */
 			if (chosen)
 				put_char_y(out, PANEL_LEFT + 1, y, '>', GOLD);
-			put_text_y(out, PANEL_LEFT + 3, y, item_label(item), chosen ? GOLD
-				: item >= ITEM_STAT_LINE && !stats_value(item - ITEM_STAT_LINE) ? CYAN : WHITE);    /* (headings) */
 			item_value(item, value, sizeof(value));
 			if (chosen && capture >= 0)
 				snprintf(value, sizeof(value), "PRESS...");
+			{
+				/* the label, cut short (with a '.') where it would run into its value: a space between them */
+				char label[64];
+				const int room = (PANEL_RIGHT - 1) - (PANEL_LEFT + 3) + 1 - (value[0] ? (int)strlen(value) + 1 : 0);
+
+				snprintf(label, sizeof(label), "%s", item_label(item));
+				if (room > 1 && (int)strlen(label) > room)
+				{
+					label[room - 1] = '.';
+					label[room] = '\0';
+				}
+				put_text_y(out, PANEL_LEFT + 3, y, label, chosen ? GOLD
+					: item >= ITEM_STAT_LINE && !stats_value(item - ITEM_STAT_LINE) ? CYAN : WHITE);    /* (headings) */
+			}
 			put_right_y(out, PANEL_RIGHT - 1, y, value, chosen ? CYAN : GREY);
 			y += step;
 		}

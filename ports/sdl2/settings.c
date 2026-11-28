@@ -29,6 +29,7 @@ static const char *const action_names[ACTIONS] = {
 const char *const settings_scaling_names[VIDEO_SCALINGS] = { "fit", "integer", "stretch" };
 const char *const settings_scanline_names[4] = { "off", "light", "medium", "heavy" };
 const char *const settings_crt_names[3] = { "off", "light", "full" };
+const char *const settings_crt_curve_names[4] = { "as_crt", "off", "light", "full" };
 const char *const settings_rotate_names[ROTATIONS] = { "none", "right", "left" };
 const char *const settings_panel_names[PANEL_STYLES] = { "off", "classic", "gadgets" };
 const char *const settings_renderer_names[RENDERERS] = { "auto", "direct3d", "direct3d11", "direct3d12", "opengl",
@@ -91,6 +92,7 @@ void settings_defaults(settings *s)
 	memset(s, 0, sizeof(*s));
 	s->version = 0;
 	s->fast_forward_speed = 4;
+	s->last_direction_wins = true;
 	s->skip_warning = true;
 	s->main_menu = true;
 	s->check_updates = true;
@@ -110,6 +112,8 @@ void settings_defaults(settings *s)
 	s->smooth = false;
 	s->scanlines = 0;
 	s->crt = 0;
+	s->crt_curve = -1;
+	s->background_dim = 0;    /* (the curve of the CRT level chosen, as before the setting) */
 	s->filter = SCALER_OFF;
 	s->filter_layers = false;
 	s->vsync = false;
@@ -279,6 +283,8 @@ static bool take(settings *s, const char *section, const char *name, char *value
 				return false;
 			return true;
 		}
+		if (!SDL_strcasecmp(name, "last_direction_wins"))
+			return parse_bool(value, &s->last_direction_wins);
 		if (!SDL_strcasecmp(name, "fast_forward_speed"))
 			return parse_int(value, 2, 16, &s->fast_forward_speed);
 		if (!SDL_strcasecmp(name, "skip_warning"))
@@ -353,6 +359,10 @@ static bool take(settings *s, const char *section, const char *name, char *value
 		}
 		if (!SDL_strcasecmp(name, "filter_layers"))
 			return parse_bool(value, &s->filter_layers);
+		if (!SDL_strcasecmp(name, "background_dim"))
+			return parse_int(value, 0, 70, &s->background_dim);
+		if (!SDL_strcasecmp(name, "crt_curve"))
+			return (s->crt_curve = name_of(value, settings_crt_curve_names, 4) - 1) >= -1 || (s->crt_curve = -1, false);
 		if (!SDL_strcasecmp(name, "crt"))
 			return (s->crt = name_of(value, settings_crt_names, 3)) >= 0 || (s->crt = 0, false);
 		if (!SDL_strcasecmp(name, "vsync"))
@@ -598,6 +608,9 @@ const char *settings_save(const settings *s, const char *path)
 	fprintf(file, "version = %s\n", s->version == 1 ? "japan" : "world");
 	fputs("; while the fast forward key or button is held ([hotkeys]): the game's frames a frame, 2 to 16\n", file);
 	fprintf(file, "fast_forward_speed = %d\n", s->fast_forward_speed);
+	fputs("; left and right held together (or up and down): true, the one pressed last counts, as on a keyboard\n"
+		"; or a pad's d-pad one would want; false, both go to the board as on the arcade's own wiring\n", file);
+	fprintf(file, "last_direction_wins = %s\n", bool_text(s->last_direction_wins));
 	fputs("; true (the default): the WARNING screen the game shows as it starts (31 seconds) is run at once, unseen\n"
 		"; (the game runs every frame of it, as on the board); false: shown\n", file);
 	fprintf(file, "skip_warning = %s\n", bool_text(s->skip_warning));
@@ -660,6 +673,11 @@ const char *settings_save(const settings *s, const char *path)
 	fputs("; off, light or full: the arcade monitor's look, a curved tube with its lines, phosphor stripes and glow (it\n"
 		"; has its own lines: the scanlines setting is left aside while it is on)\n", file);
 	fprintf(file, "crt = %s\n", settings_crt_names[s->crt]);
+	fputs("; as_crt, off, light or full: the CRT look's curve on its own (off: a flat screen with the look's lines,\n"
+		"; stripes and glow); as_crt, the curve of the crt level above\n", file);
+	fprintf(file, "crt_curve = %s\n", settings_crt_curve_names[s->crt_curve + 1]);
+	fputs("; 0-70: the stages' backgrounds dimmed by this much (%), the ships, bullets and the score as they are\n", file);
+	fprintf(file, "background_dim = %d\n", s->background_dim);
 	fputs("; off, scale2x, scale3x, xbr2x, xbr3x, xbr4x or mmpx: a pixel-art scaler, smoothing the picture's edges while\n"
 		"; keeping it sharp (not with the CRT look)\n", file);
 	fprintf(file, "filter = %s\n", scaler_key(s->filter));

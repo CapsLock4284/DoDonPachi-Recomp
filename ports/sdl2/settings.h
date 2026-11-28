@@ -53,6 +53,7 @@ enum { ROTATE_NONE, ROTATE_RIGHT, ROTATE_LEFT, ROTATIONS };
 extern const char *const settings_scaling_names[VIDEO_SCALINGS];
 extern const char *const settings_scanline_names[4];
 extern const char *const settings_crt_names[3];
+extern const char *const settings_crt_curve_names[4];    /* (crt_curve + 1: "as_crt", "off", "light", "full") */
 extern const char *const settings_rotate_names[ROTATIONS];
 /* the side panels: none, today's (widgets.h), or the gadgets (gadgets.h) */
 enum { PANELS_OFF, PANELS_CLASSIC, PANELS_GADGETS, PANEL_STYLES };
@@ -98,6 +99,8 @@ typedef struct
 	bool smooth;                /* a soft filter instead of sharp pixels */
 	int scanlines;              /* 0 off, 1 light, 2 medium, 3 heavy */
 	int crt;                    /* the arcade monitor's look (crt.h): 0 off, 1 light, 2 full (its own lines then) */
+	int background_dim;         /* the background layers dimmed, 0-70 (%): video_set_dim (issue #4) */
+	int crt_curve;              /* its tube's curve apart (crt_set_curve): -1 as crt's level, 0 flat, 1 light, 2 full */
 	int filter;                 /* the pixel-art scaler over the picture (scaler.h's SCALER_...): not with the CRT look */
 	bool filter_layers;         /* the scaler on each layer and the sprites apart (layer_filter.h; not xBR's) */
 	bool vsync;
@@ -134,6 +137,8 @@ typedef struct
 	pad_input hot_buttons[HOTKEYS][BINDINGS_MAX];
 	bool left_stick[2];         /* the left stick moves too */
 	int stick_dead[2];          /* how far it goes before it counts, in % */
+	bool last_direction_wins;   /* left and right (or up and down) held together: the one pressed last counts (the
+	                               board's own way, false: both, which the game takes as neither) */
 } settings;
 
 extern const uint16_t settings_action_bits[ACTIONS];
