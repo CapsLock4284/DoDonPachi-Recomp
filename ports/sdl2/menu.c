@@ -88,6 +88,7 @@ enum
 	ITEM_MONITOR,                 /* the monitor the game is on (settings.monitor) */
 	ITEM_CRT_CURVE,               /* the CRT look's curve on its own (crt_set_curve; DonPachi Recomp issue #6) */
 	ITEM_OPPOSITE,                /* the controls': left and right held together, the last pressed wins (issue #3) */
+	ITEM_BG_DIM,                  /* the graphics': the backgrounds dimmed (video_set_dim; issue #4) */
 	ITEM_FAST_FORWARD_KEY = 90,   /* the hotkeys (both players': [hotkeys]): fast forward, save state, load state */
 	ITEM_SAVE_STATE_KEY, ITEM_LOAD_STATE_KEY, ITEM_SLOT_PREVIOUS_KEY, ITEM_SLOT_NEXT_KEY,
 	ITEM_ACTION = 100,            /* + an action: a player's key and button for it */
@@ -107,7 +108,7 @@ static const char *const item_labels[] = {
 	"RETRY TRAINING", "TRAINING MENU", "REPLAYS", "WATCH", "DELETE", "YES, DELETE IT", "NO", "YES", "NO",
 	"STOP REPLAY", "HITBOX", "AURA", "ACHIEVEMENTS", "STATISTICS", "UPDATE", "YES, UPDATE", "NOT NOW",
 	"CHECK FOR UPDATES", "DIFFICULTY", "SOUND", "MUSIC", "EFFECTS", "VOICES", "SPEED", "BULLETS", "VERSION: WORLD",
-	"BY LAYER", "MONITOR", "CRT CURVE", "OPPOSITE DIRS"
+	"BY LAYER", "MONITOR", "CRT CURVE", "OPPOSITE DIRS", "BACKGROUND DIM"
 };
 
 static const char *const action_labels[ACTIONS] = {
@@ -293,7 +294,7 @@ static void build_items(void)
 	else if (page == PAGE_GRAPHICS)
 	{
 		static const int graphics_items[] = { ITEM_SCALING, ITEM_SMOOTH, ITEM_FILTER, ITEM_FILTER_LAYERS,
-			ITEM_SCANLINES, ITEM_CRT, ITEM_CRT_CURVE,
+			ITEM_SCANLINES, ITEM_CRT, ITEM_CRT_CURVE, ITEM_BG_DIM,
 			ITEM_VSYNC, ITEM_RENDERER, ITEM_FPS, ITEM_PANELS, ITEM_ROTATE, ITEM_SCALE, ITEM_FULLSCREEN, ITEM_MONITOR, ITEM_BACK };
 
 		add_items(graphics_items, sizeof(graphics_items) / sizeof(graphics_items[0]));
@@ -577,6 +578,9 @@ static void change(int item, int step, bool wrap)
 		break;
 	case ITEM_CRT_CURVE:
 		in_use->crt_curve = file->crt_curve = cycle(in_use->crt_curve + 1, 4, step, wrap) - 1;
+		break;
+	case ITEM_BG_DIM:
+		in_use->background_dim = file->background_dim = cycle(in_use->background_dim / 10, 8, step, wrap) * 10;
 		break;
 	case ITEM_STATE_SLOT:
 		host.state_slot(step);
@@ -1551,6 +1555,12 @@ static void item_value(int item, char *out, size_t size)
 		snprintf(out, size, "%s", shown[s->crt_curve + 1]);
 		break;
 	}
+	case ITEM_BG_DIM:
+		if (s->background_dim)
+			snprintf(out, size, "%d%%", s->background_dim);
+		else
+			snprintf(out, size, "OFF");
+		break;
 	case ITEM_STATE_SLOT:
 	{
 		const int slot = host.state_slot(0);
@@ -1891,6 +1901,9 @@ static const char *item_help(int item)
 	case ITEM_CRT:
 		return "THE ARCADE MONITOR'S LOOK: A CURVED SCREEN, ITS LINES, PHOSPHOR STRIPES AND GLOW. LIGHT OR FULL. "
 			"IT HAS ITS OWN LINES (SCANLINES IS LEFT ASIDE). BEST IN FULL SCREEN.";
+	case ITEM_BG_DIM:
+		return "THE STAGES' BACKGROUNDS DARKER, BY 10% STEPS UP TO 70%: THE BULLETS EASIER TO SEE. THE SHIPS, THE "
+			"BULLETS AND THE SCORE STAY AS THEY ARE. (A FEW BIG ENEMIES ARE PART OF THE BACKGROUND, AND DIM WITH IT.)";
 	case ITEM_CRT_CURVE:
 		return "THE CRT LOOK'S CURVE ON ITS OWN: FLAT KEEPS ITS LINES, STRIPES AND GLOW ON A FLAT SCREEN. AS CRT: THE "
 			"CURVE OF THE CRT LEVEL CHOSEN.";
