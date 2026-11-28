@@ -1852,7 +1852,7 @@ int main(int argc, char **argv)
 		fprintf(stderr, "SDL: %s\n", SDL_GetError());
 		return 1;
 	}
-	pads_load_mappings(paths_folder());    /* (before the devices' events are read: pads.h) */
+	pads_load_mappings();    /* (before the devices' events are read: pads.h) */
 	if (options.version != 0 && !program_has_version(options.version))
 	{
 		fprintf(stderr, "no Japanese program in this build: the World version\n");
@@ -1887,6 +1887,8 @@ int main(int argc, char **argv)
 		eeprom_open(options.eeprom[0] ? options.eeprom : NULL);
 		hiscores_open();
 	}
+#ifndef __APPLE__
+	/* The updater supports Windows and Linux packages. */
 	{
 		/* the files an update left (.old) deleted; the newest release looked up (on its thread: the game goes on) */
 		char *const base = playtest ? NULL : SDL_GetBasePath();
@@ -1901,6 +1903,7 @@ int main(int argc, char **argv)
 			SDL_free(base);
 		}
 	}
+#endif
 	/* (the run's inputs kept from its first frame) */
 	crash_log_reset(playtest || options.slowdown, rom_set.version,
 		!playtest && options.save_high_scores ? hiscore_table() : NULL);

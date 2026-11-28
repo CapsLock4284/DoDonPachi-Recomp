@@ -129,7 +129,12 @@ endif()
 if(SDL2_FOUND)
 	# (the SDK's port kit, runtime/port: what every game's port shares, as it is; its paths.c takes the game's
 	# names from CAVE_PORT_FOLDER and CAVE_PORT_STEM)
-	set(CAVE_PORT_KIT runtime/port/paths.c runtime/port/updater.c runtime/port/crt.c runtime/port/scaler.c
+	if(APPLE)
+		set(CAVE_PORT_PATHS ports/sdl2/macos_paths.c)
+	else()
+		set(CAVE_PORT_PATHS runtime/port/paths.c)
+	endif()
+	set(CAVE_PORT_KIT ${CAVE_PORT_PATHS} runtime/port/updater.c runtime/port/crt.c runtime/port/scaler.c
 		runtime/port/layer_filter.c runtime/port/file_save.c runtime/port/gadget_canvas.c)
 	add_executable(ddonpach WIN32 ports/sdl2/main.c ports/sdl2/settings.c ports/sdl2/pads.c ports/sdl2/rom_drop.c
 		ports/sdl2/crash_log.c ports/sdl2/menu.c ports/sdl2/hiscore.c

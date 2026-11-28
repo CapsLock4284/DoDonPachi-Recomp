@@ -10,12 +10,18 @@
 #ifndef DDONPACH_WINDOW_ICON_H
 #define DDONPACH_WINDOW_ICON_H
 
-#include "icon_pixels.h"
-
 #include <SDL.h>
+
+#ifndef __APPLE__
+#include "icon_pixels.h"
+#endif
 
 static inline void window_icon_set(SDL_Window *window)
 {
+#ifdef __APPLE__
+	/* SDL's Cocoa backend sets the Dock icon here. Use the app bundle's icon. */
+	(void)window;
+#else
 	SDL_Surface *const icon = SDL_CreateRGBSurfaceFrom((void *)icon_pixels, 32, 32, 32, 32 * 4,
 		0x00FF0000u, 0x0000FF00u, 0x000000FFu, 0xFF000000u);
 
@@ -24,6 +30,7 @@ static inline void window_icon_set(SDL_Window *window)
 		SDL_SetWindowIcon(window, icon);
 		SDL_FreeSurface(icon);
 	}
+#endif
 }
 
 #endif
