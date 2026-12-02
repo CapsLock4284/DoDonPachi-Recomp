@@ -19,3 +19,5 @@ __pycache__/
 !/ports/sdl2/icon/
 !/ports/sdl2/icon/ddonpach-mac.icon/
 !/ports/sdl2/icon/ddonpach-mac.icon/**
+# the home versions' music, the player's own (never committed)
+/music/
