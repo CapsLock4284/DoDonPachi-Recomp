@@ -44,9 +44,15 @@ full, so no label or value may run into another.
       (and a score falling back to 0 read as a continue). widgets_retried() begins the panels' run again from the
       place, the session's games and credits left as they are. Checked (headless: three bees taken, retried: 3 on
       the panel before, 0 after), 02-12-2026. DoDonPachi only (DonPachi's retry already puts its panels back with the place)
-- [ ] **Save states: more slots, names, and in training** (DoDonPachi Recomp #7, Chvddling): more than 5 slots, a
-      name for each (a way to type one in the menus), and save states in a training game (see why they're off
-      there first: training's own place and its retry are a save state too). All three games
+- [x] **Save states: more slots, names, and in training** (DoDonPachi Recomp #7, Chvddling; the owner: "rather large,
+      some people like to have a bunch"): DoDonPachi's done, 02-12-2026: 100 slots (STATE_SLOTS; a used one about
+      0.3 MB, still in memory only: a state holds the running program's stack, no good in another run); OPTIONS >
+      STATE SLOT (A) lists them (SAVE STATES, 15 at a time), each slot's page SAVE HERE, LOAD, RENAME, DELETE with
+      what it holds; a name made from the game ("TR 2-3 TYPE-A LASER"), RENAME typed (SDL_TEXTINPUT) or picked
+      letter by letter (up / down, the font's characters), 20 at most, kept when saved over; a training game's
+      options have SAVE / LOAD STATE and STATE SLOT, a state saved in training loading as a training game with its
+      own place (refcounted kept_place). The menu's pages checked headless (pictures). To try in the game
+- [ ] The same save states in DonPachi Recomp and ESP Ra.De. Recomp, once tried in DoDonPachi
 - [ ] **The PS1/Saturn HQ soundtrack** (DonPachi Recomp #8, BPzeBanshee): an option (off by default) playing the
       home versions' soundtrack in place of the arcade's music, from the .zip of .wavs the community shares (as Final
       Burn Alpha/Neo did; OGG/FLAC maybe later): the port seeing which song the game starts and playing the file

@@ -39,6 +39,10 @@ typedef struct
 	void (*state)(bool save);   /* the save state: kept, or gone back to (the chosen slot's) */
 	int (*state_slot)(int step);    /* the save states' slot, 0 to STATE_SLOTS - 1, moved by 'step' (0: as it is) */
 	bool (*state_used)(int slot);   /* a save state is kept in the slot */
+	const char *(*state_name)(int slot);    /* its name ("" when empty) */
+	const char *(*state_detail)(int slot, int line);    /* what it holds, line by line (0-3): NULL past them */
+	void (*state_rename)(int slot, const char *name);   /* its name, the player's ("": the one made again) */
+	void (*state_delete)(int slot);   /* the slot emptied */
 	void (*main_menu)(void);    /* the board reset and kept at its start, for the main menu (then it shows) */
 	bool (*training)(void);     /* the game run to the training's place (options' [training]): false if it failed */
 	bool (*in_training)(void);  /* a training game is being played */

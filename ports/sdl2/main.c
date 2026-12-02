@@ -47,8 +47,9 @@
  *          mode, after the warning screen), F9 the FPS meter, F11 or Alt+Enter full screen, Escape or the gamepad's
  *          View button the options menu (QUIT TO DESKTOP there).
  *    Fast forward: held, LB on the gamepad or Tab ([hotkeys] fast_forward; [game] fast_forward_speed, 4 by default).
- *    Save states: F5 keeps the game as it is now, F8 goes back to it, in the chosen slot of 5 (F6 / F7), in memory
- *          until the program closes.
+ *    Save states: F5 keeps the game as it is now, F8 goes back to it, in the chosen slot of 100 (F6 / F7; the
+ *          options' STATE SLOT lists them, to name or delete), in memory until the program closes; in a training
+ *          game too (loaded, the training goes on from it, RETRY to its own place).
  *    The picture: each frame shown as the board shows it, as its VBLANK comes (the look-ahead: look_ahead); [game]
  *    arcade_timing true draws it as the game's vblank interrupt returns, a frame later (as MAME).
  *    Free play ([game] free_play, on by default): Start drops in the coins a game needs (cave/free_play.h).
@@ -83,6 +84,7 @@
 #include "pads.h"
 #include "playtest.h"
 #include "gadgets.h"
+#include "game_memory.h"
 #include "window_icon.h"
 
 #include "cave/boards.h"
@@ -1279,55 +1281,180 @@ static const uint32_t *with_meter(const uint32_t *pixels)
 
 /* ---- the save states (cave/program.h): STATE_SLOTS of them, in memory, until the program closes ---- */
 
-static program_state *slot_states[STATE_SLOTS];
+/* a training game's place (RETRY TRAINING, and a miss with RETRY ON MISS, go back to it), shared by the training and
+   the save states taken in it: one of those loaded, the training goes on with its own place (DoDonPachi Recomp
+   issue #7: save states in training) */
+typedef struct
+{
+	program_state *state;
+	int refs;
+} kept_place;
+
+static kept_place *training_now;    /* the training game's (or the last one's) */
+
+static kept_place *place_kept(kept_place *place)
+{
+	if (place)
+		place->refs++;
+	return place;
+}
+
+static void place_let_go(kept_place *place)
+{
+	if (place && --place->refs == 0)
+	{
+		program_state_free(place->state);
+		free(place);
+	}
+}
+
+static struct
+{
+	program_state *state;
+	char name[STATE_NAME_MAX + 1];
+	char made[STATE_NAME_MAX + 1];  /* the name made from the game (the name again when the player's is cleared) */
+	bool named;                     /* the player's own name (kept when the slot is saved over), not the one made */
+	bool training;                  /* saved in a training game */
+	kept_place *place;          /* (its place) */
+	char detail[4][32];             /* what it holds, for the menu: the ship, the stage, the score, when */
+} slots[STATE_SLOTS];
 static int state_slot;             /* the slot save and load use */
+
+static void training_shown(void);
+
+static void slot_clear(int slot)
+{
+	program_state_free(slots[slot].state);
+	place_let_go(slots[slot].place);
+	memset(&slots[slot], 0, sizeof(slots[slot]));
+}
+
+/* a score as the game shows it (its BCD long, then a 0: the continues' digit), with commas */
+static void score_with_commas(uint32_t value, char *out, size_t size)
+{
+	char digits[16], grouped[24];
+	int length = snprintf(digits, sizeof(digits), "%lu0", (unsigned long)value), put = 0;
+
+	if (value == 0u)
+		length = snprintf(digits, sizeof(digits), "0");
+	for (int at = 0; at < length; at++)
+	{
+		grouped[put++] = digits[at];
+		if ((length - 1 - at) % 3 == 0 && at < length - 1)
+			grouped[put++] = ',';
+	}
+	grouped[put] = '\0';
+	snprintf(out, size, "%s", grouped);
+}
+
+/* the slot's name made from the game as it is (its stage, ship and style), and its lines for the menu */
+static void slot_describe(int slot)
+{
+	const unsigned mode = gm_word(GM_MODE), stage = gm_word(GM_STAGE), loop = gm_word(GM_LOOP);
+	const unsigned ship = gm_word(GM_SHIP_1) % 3u;
+	const bool laser = gm_word(GM_STYLE_1) == 1u, playing = mode == 7u || mode == 8u;
+	char where[16], score[24];
+	const time_t now = time(NULL);
+	const struct tm *const local = localtime(&now);
+
+	if (!playing)
+		snprintf(where, sizeof(where), "NO GAME");
+	else if (stage == 6u)
+		snprintf(where, sizeof(where), "%s", loop == 1u ? "2-7" : "1-6");    /* (2-7; or between the loops) */
+	else
+		snprintf(where, sizeof(where), "%u-%u", loop + 1u, stage + 1u);
+	score_with_commas(gm_bcd(GM_SCORE_1), score, sizeof(score));
+	{
+		if (playing)
+			snprintf(slots[slot].name, sizeof(slots[slot].name), "%s%s TYPE-%c %s", slots[slot].training ? "TR " : "",
+				where, 'A' + ship, laser ? "LASER" : "SHOT");
+		else
+			snprintf(slots[slot].name, sizeof(slots[slot].name), "NO GAME");
+		snprintf(slots[slot].made, sizeof(slots[slot].made), "%s", slots[slot].name);
+		slots[slot].named = false;
+	}
+	snprintf(slots[slot].detail[0], sizeof(slots[slot].detail[0]), "%sTYPE-%c %s",
+		slots[slot].training ? "TRAINING  " : "", 'A' + ship, laser ? "LASER" : "SHOT");
+	snprintf(slots[slot].detail[1], sizeof(slots[slot].detail[1]), playing ? "STAGE %s" : "%s", where);
+	snprintf(slots[slot].detail[2], sizeof(slots[slot].detail[2]), "SCORE %s", score);
+	if (local)
+		snprintf(slots[slot].detail[3], sizeof(slots[slot].detail[3]), "SAVED %02d:%02d", local->tm_hour,
+			local->tm_min);
+	else
+		slots[slot].detail[3][0] = '\0';
+}
 
 static void state_action(bool save)
 {
-	char text[32];
+	char text[48];
 
 	if (save)
 	{
 		program_state *const state = program_state_save();
+		char name[STATE_NAME_MAX + 1];
+		const bool named = slots[state_slot].named;
 
 		if (!state)
 		{
 			menu_notice("NO MEMORY FOR A SAVE STATE");
 			return;
 		}
-		program_state_free(slot_states[state_slot]);
-		slot_states[state_slot] = state;
+		snprintf(name, sizeof(name), "%s", slots[state_slot].name);
+		slot_clear(state_slot);
+		slots[state_slot].state = state;
+		slots[state_slot].training = training_on;
+		slots[state_slot].place = training_on ? place_kept(training_now) : NULL;
+		slot_describe(state_slot);
+		if (named)
+		{
+			/* (the player's name kept: saved over, it is still theirs) */
+			snprintf(slots[state_slot].name, sizeof(slots[state_slot].name), "%s", name);
+			slots[state_slot].named = true;
+		}
 		snprintf(text, sizeof(text), "STATE SAVED (SLOT %d)", state_slot + 1);
 		menu_notice(text);
 		return;
 	}
-	if (!slot_states[state_slot])
+	if (!slots[state_slot].state)
 	{
 		snprintf(text, sizeof(text), "SLOT %d IS EMPTY", state_slot + 1);
 		menu_notice(text);
 		return;
 	}
-	program_state_load(slot_states[state_slot]);
-	free_play_reset();
+	program_state_load(slots[state_slot].state);
 	hiscore_state_loaded();    /* (the file's table back: no high score from this game) */
 	crash_log_not_replayable("a save state was put back");
 	state_loaded = true;
-	video_latch_sprites();
-	draw_picture();
-	if (audio)
-		audio_restart();
-	cave_sound_drop();
+	/* a training game's: the training goes on from it, RETRY to its place; another's: not a training game */
+	training_on = slots[state_slot].training;
+	if (training_on && slots[state_slot].place && slots[state_slot].place != training_now)
+	{
+		place_let_go(training_now);
+		training_now = place_kept(slots[state_slot].place);
+	}
+	if (training_on)
+		training_shown();
+	else
+	{
+		free_play_reset();
+		video_latch_sprites();
+		draw_picture();
+		if (audio)
+			audio_restart();
+		cave_sound_drop();
+	}
 	snprintf(text, sizeof(text), "STATE LOADED (SLOT %d)", state_slot + 1);
 	menu_notice(text);
 }
 
-/* F6 / F7: the slot before or after, told on the screen */
+/* F6 / F7: the slot before or after, told on the screen (its name, or EMPTY) */
 static void state_slot_hotkey(int step)
 {
-	char text[32];
+	char text[48];
 
 	state_slot = ((state_slot + step) % STATE_SLOTS + STATE_SLOTS) % STATE_SLOTS;
-	snprintf(text, sizeof(text), "STATE SLOT %d%s", state_slot + 1, slot_states[state_slot] ? "" : " (EMPTY)");
+	snprintf(text, sizeof(text), "SLOT %d: %s", state_slot + 1, slots[state_slot].state ? slots[state_slot].name
+		: "EMPTY");
 	menu_notice(text);
 }
 
@@ -1386,7 +1513,6 @@ static void menu_main_menu(void)
 
 /* ---- training (training.h): the game run to a place of the player's choosing, a save state there ---- */
 
-static program_state *training_state;    /* the place: RETRY TRAINING, and a miss with retry_on_miss, go back to it */
 static int training_lives_seen;           /* player 1's lives as last seen (a miss: fewer) */
 static int training_retry_frames;         /* a miss seen: frames until the game goes back to the place */
 
@@ -1467,8 +1593,12 @@ static bool menu_training(void)
 		kept = oldest;
 	}
 	training_kept[kept].used = ++training_uses;
-	program_state_free(training_state);
-	training_state = program_state_save();
+	place_let_go(training_now);
+	if ((training_now = calloc(1, sizeof(*training_now))) != NULL)
+	{
+		training_now->state = program_state_save();
+		training_now->refs = 1;
+	}
 	training_on = true;
 	state_loaded = true;    /* (no high score or stage best from a training game) */
 	widgets_game_begun();
@@ -1486,9 +1616,9 @@ static bool menu_in_training(void)
 
 static void menu_retry_training(void)
 {
-	if (!training_state)
+	if (!training_now || !training_now->state)
 		return;
-	program_state_load(training_state);
+	program_state_load(training_now->state);
 	hiscore_state_loaded();
 	widgets_retried();    /* (the panels' bees and the rest from the place again) */
 	training_shown();
@@ -1537,12 +1667,9 @@ static bool switch_version(int version)
 	eeprom_open(options.eeprom[0] ? options.eeprom : NULL);
 	hiscores_open();
 	for (int slot = 0; slot < STATE_SLOTS; slot++)
-	{
-		program_state_free(slot_states[slot]);
-		slot_states[slot] = NULL;
-	}
-	program_state_free(training_state);
-	training_state = NULL;
+		slot_clear(slot);
+	place_let_go(training_now);
+	training_now = NULL;
 	for (int index = 0; index < TRAINING_KEPT; index++)
 	{
 		program_state_free(training_kept[index].state);
@@ -1725,7 +1852,41 @@ static int menu_state_slot(int step)
 
 static bool menu_state_used(int slot)
 {
-	return slot_states[slot] != NULL;
+	return slot >= 0 && slot < STATE_SLOTS && slots[slot].state != NULL;
+}
+
+static const char *menu_state_name(int slot)
+{
+	return menu_state_used(slot) ? slots[slot].name : "";
+}
+
+static const char *menu_state_detail(int slot, int line)
+{
+	return menu_state_used(slot) && line >= 0 && line < 4 && slots[slot].detail[line][0] ? slots[slot].detail[line]
+		: NULL;
+}
+
+static void menu_state_rename(int slot, const char *name)
+{
+	if (!menu_state_used(slot))
+		return;
+	if (name[0])
+	{
+		snprintf(slots[slot].name, sizeof(slots[slot].name), "%s", name);
+		slots[slot].named = true;
+	}
+	else
+	{
+		/* (no name: the one made from the game again) */
+		snprintf(slots[slot].name, sizeof(slots[slot].name), "%s", slots[slot].made);
+		slots[slot].named = false;
+	}
+}
+
+static void menu_state_delete(int slot)
+{
+	if (slot >= 0 && slot < STATE_SLOTS)
+		slot_clear(slot);
 }
 
 #define CHEATS_MAX 16
@@ -2019,6 +2180,10 @@ int main(int argc, char **argv)
 		menu.state = state_action;
 		menu.state_slot = menu_state_slot;
 		menu.state_used = menu_state_used;
+		menu.state_name = menu_state_name;
+		menu.state_detail = menu_state_detail;
+		menu.state_rename = menu_state_rename;
+		menu.state_delete = menu_state_delete;
 		menu.main_menu = menu_main_menu;
 		menu.training = menu_training;
 		menu.in_training = menu_in_training;
@@ -2269,7 +2434,7 @@ pace:
 	crash_log_finish();
 	eeprom_keep(true);
 	for (int slot = 0; slot < STATE_SLOTS; slot++)
-		program_state_free(slot_states[slot]);
+		slot_clear(slot);
 	for (int index = 0; index < TRAINING_KEPT; index++)
 		program_state_free(training_kept[index].state);
 	if (audio)
