@@ -7,7 +7,9 @@ notes). The release zip carries this file as `CHANGES.txt`.
 ## Unreleased
 
 ### Fixed
-- **A drawing tablet no longer moves the menus by itself** (DoDonPachi Recomp issue #6: a Wacom Bamboo Pad on Linux,
+- **The bees on the side panels when training is retried** (GitHub issue #8): RETRY TRAINING, and RETRY ON MISS,
+  put the stage back as it was, its bees too, but the panels went on counting the bees taken before the retry. They
+  begin again from the place now, as the first time (the session's games and credits not counting a retry).- **A drawing tablet no longer moves the menus by itself** (DoDonPachi Recomp issue #6: a Wacom Bamboo Pad on Linux,
   seen as a joystick): devices named as a tablet, pen or touchpad (Wacom, Huion, XP-Pen and the like) are left alone,
   and on any joystick without a known layout an axis resting at one end isn't read as held.
 - **The bombs on the side panels as a continue runs out**: for its last few frames they read nonsense (127/136, the

@@ -54,6 +54,9 @@ void widgets_reset(void);
 /* A game begins where the game is now, its ship select unseen (training's place: the game came there unseen) */
 void widgets_game_begun(void);
 
+/* Training's place put back (RETRY TRAINING, or a miss with RETRY ON MISS): the run's panels begin again from it */
+void widgets_retried(void);
+
 /* An achievement earned (achievements.h): "ACHIEVEMENT UNLOCKED" and its name over the right panel's top (never over
    the game) for 4 seconds; busy while one is shown, so the next waits ('more': waiting after it, "+2 MORE") */
 void widgets_toast(const char *name, int more);

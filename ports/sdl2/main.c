@@ -1490,6 +1490,7 @@ static void menu_retry_training(void)
 		return;
 	program_state_load(training_state);
 	hiscore_state_loaded();
+	widgets_retried();    /* (the panels' bees and the rest from the place again) */
 	training_shown();
 	menu_notice("RETRY");
 }

@@ -344,11 +344,9 @@ static struct
 	bool two;                   /* player 2 in the game (joining is a credit too) */
 } session;
 
-static void run_begin(void)
+/* the run's panels from nothing, where the game is now (the session's counts left as they are) */
+static void run_fresh(void)
 {
-	session.games++;
-	session.credits++;
-	session.two = false;
 	memset(&chain, 0, sizeof(chain));
 	memset(&run, 0, sizeof(run));
 	run.area = -1;
@@ -364,6 +362,23 @@ static void run_begin(void)
 	run.interval = 4;
 	run.last_bees = word(BEES_TAKEN);
 	run.bee_area = -1;
+}
+
+static void run_begin(void)
+{
+	session.games++;
+	session.credits++;
+	session.two = false;
+	run_fresh();
+}
+
+void widgets_retried(void)
+{
+	/* (the place put back: its stage's bees, the chain, the score graph and the stage's measures from there, as
+	   the first time; not another game or credit for the session. DoDonPachi Recomp issue #8: the bees taken
+	   before the retry stayed on the panel) */
+	if (was_in_game)
+		run_fresh();
 }
 
 static void graph_point(uint32_t score)
