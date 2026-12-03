@@ -10,8 +10,9 @@
  *    song is known by where its sound starts (logged through both loops, 2-7, the ending and the continue:
  *    tests/music_log; Hibachi has the bosses' song: tests/hibachi_music). The two discs hold the same recordings
  *    in another order; their long tracks loop the arcade's song again and again, sample for sample (so their loops
- *    join exactly). Matched by their notes against the arcade's; the ship select's by the owner's ear (the Saturn's
- *    track 13, the PlayStation's 6). Not on the discs: the continue's song (the arcade's own heard), the stage clear's on the Saturn's (the PlayStation's track 4 has it)
+ *    join exactly). Matched by their notes against the arcade's; the ship select's (the Saturn's track 13, the
+ *    PlayStation's 6) and the continue's and name entry's (2 and 5) found by the owner's ear.
+ *    Not on the Saturn's disc: the stage clear's (the arcade's own heard; the PlayStation's track 4 has it)
  */
 #ifndef DDONPACH_HQ_SONGS_H
 #define DDONPACH_HQ_SONGS_H

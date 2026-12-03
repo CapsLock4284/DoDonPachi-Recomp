@@ -21,7 +21,7 @@
 enum
 {
 	SONG_STAGE_1, SONG_STAGE_2, SONG_STAGE_3, SONG_BOSS, SONG_STAGE_CLEAR, SONG_BETWEEN_LOOPS, SONG_AREA_7,
-	SONG_ENDING, SONG_SHIP_SELECT, SONGS
+	SONG_ENDING, SONG_SHIP_SELECT, SONG_CONTINUE, SONGS
 };
 
 /* each song's sound: where it starts in the samples' ROM (bytes) */
@@ -35,6 +35,7 @@ static const uint32_t starts[SONGS] = {
 	0x1C640Cu,    /* #64: 2-7 */
 	0x3C04F5u,    /* #61: the ending */
 	0x315EA6u,    /* #59: the ship select (the program's table at $6D198: start, loop $315EC6-$3517D2) */
+	0x200000u,    /* #58: the continue and the name entry (loop $200AF4-$2130C8) */
 };
 
 enum { DISC_SATURN, DISC_PLAYSTATION, DISCS };
@@ -52,6 +53,7 @@ static const hq_song songs[DISCS][SONGS] = {
 		{ 9, 0.60f, 0.60f, 21.763f },
 		{ 10, 0.0f, 0.0f, 0.0f },
 		{ 13, 0.0f, 1.0f, 30.9894f },        /* (found by the owner by ear; it repeats every 29.989 s, not exactly) */
+		{ 2, 0.30f, 1.0f, 38.4844f },        /* (the owner's ear: the name entry; 4 times its 9.371 s, not exactly) */
 	},
 	{   /* the PlayStation's: the same recordings in another order */
 		{ 7, 1.18f, 57.9435f, 114.7089f },
@@ -63,6 +65,7 @@ static const hq_song songs[DISCS][SONGS] = {
 		{ 11, 0.0f, 0.0f, 21.165f },
 		{ 8, 0.0f, 0.0f, 0.0f },
 		{ 6, 0.0f, 1.0f, 30.9894f },         /* (the Saturn's track 13, the same samples) */
+		{ 5, 0.30f, 1.0f, 38.4844f },        /* (the Saturn's track 2, the same samples) */
 	},
 };
 
