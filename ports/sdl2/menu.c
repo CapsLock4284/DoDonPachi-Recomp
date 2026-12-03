@@ -54,7 +54,7 @@
 
 enum { PAGE_MAIN, PAGE_CONTROLS, PAGE_GRAPHICS, PAGE_GAME, PAGE_CHEATS, PAGE_FRONT, PAGE_TRAINING, PAGE_REPLAYS,
 	PAGE_REPLAY_MENU, PAGE_DELETE, PAGE_SAVE_REPLAY, PAGE_ACHIEVEMENTS, PAGE_STATS, PAGE_UPDATE,
-	PAGE_SOUND, PAGE_STATES, PAGE_STATE_MENU, PAGE_STATE_DELETE, PAGE_RENAME };
+	PAGE_SOUND, PAGE_STATES, PAGE_STATE_MENU, PAGE_STATE_DELETE, PAGE_RENAME, PAGE_EXTRACT };
 enum { NAV_NONE, NAV_UP, NAV_DOWN, NAV_LEFT, NAV_RIGHT, NAV_CHOOSE, NAV_BACK, NAV_CLOSE };
 
 enum
@@ -91,6 +91,7 @@ enum
 	ITEM_BG_DIM,                  /* the graphics': the backgrounds dimmed (video_set_dim; issue #4) */
 	ITEM_STATE_SAVE_HERE, ITEM_STATE_LOAD_IT, ITEM_STATE_RENAME, ITEM_STATE_DELETE, ITEM_STATE_DELETE_YES,
 	                              /* a save state's slot chosen (issue #7) */
+	ITEM_HQ_MUSIC, ITEM_EXTRACT_MUSIC,    /* the sound's: the home versions' music (hq_songs.h), a disc's copied */
 	ITEM_FAST_FORWARD_KEY = 90,   /* the hotkeys (both players': [hotkeys]): fast forward, save state, load state */
 	ITEM_SAVE_STATE_KEY, ITEM_LOAD_STATE_KEY, ITEM_SLOT_PREVIOUS_KEY, ITEM_SLOT_NEXT_KEY,
 	ITEM_ACTION = 100,            /* + an action: a player's key and button for it */
@@ -112,7 +113,7 @@ static const char *const item_labels[] = {
 	"STOP REPLAY", "HITBOX", "AURA", "ACHIEVEMENTS", "STATISTICS", "UPDATE", "YES, UPDATE", "NOT NOW",
 	"CHECK FOR UPDATES", "DIFFICULTY", "SOUND", "MUSIC", "EFFECTS", "VOICES", "SPEED", "BULLETS", "VERSION: WORLD",
 	"BY LAYER", "MONITOR", "CRT CURVE", "OPPOSITE DIRS", "BACKGROUND DIM", "SAVE HERE", "LOAD", "RENAME", "DELETE",
-	"YES, DELETE IT"
+	"YES, DELETE IT", "HQ MUSIC", "EXTRACT MUSIC"
 };
 
 static const char *const action_labels[ACTIONS] = {
@@ -220,7 +221,7 @@ static void build_items(void)
 	else if (page == PAGE_SOUND)
 	{
 		static const int sound_items[] = { ITEM_VOLUME, ITEM_MUSIC_VOLUME, ITEM_EFFECTS_VOLUME, ITEM_VOICES_VOLUME,
-			ITEM_BACK };
+			ITEM_HQ_MUSIC, ITEM_EXTRACT_MUSIC, ITEM_BACK };
 
 		add_items(sound_items, sizeof(sound_items) / sizeof(sound_items[0]));
 	}
@@ -275,7 +276,9 @@ static void build_items(void)
 		add_items(delete_items, sizeof(delete_items) / sizeof(delete_items[0]));
 	}
 	else if (page == PAGE_RENAME)
-		items[item_count++] = ITEM_STATE_RENAME;    /* (the name typed is drawn instead: menu_draw) */
+		items[item_count++] = ITEM_STATE_RENAME;
+	else if (page == PAGE_EXTRACT)
+		items[item_count++] = ITEM_BACK;    /* (the name typed is drawn instead: menu_draw) */
 	else if (page == PAGE_REPLAY_MENU)
 	{
 		static const int replay_items[] = { ITEM_WATCH, ITEM_DELETE, ITEM_BACK };
@@ -550,6 +553,11 @@ static void change(int item, int step, bool wrap)
 		file->volume = in_use->volume;
 		ui_sound_preview(UI_PREVIEW_MUSIC);    /* (heard as it changes: the music, at the volume being set) */
 		break;
+	case ITEM_HQ_MUSIC:
+		in_use->hq_music = file->hq_music = !in_use->hq_music;
+		if (host.apply_hq_music)
+			host.apply_hq_music();
+		break;
 	case ITEM_MUSIC_VOLUME:
 	case ITEM_EFFECTS_VOLUME:
 	case ITEM_VOICES_VOLUME:
@@ -676,6 +684,17 @@ static void states_page(int at);
 
 static void back(void)
 {
+	if (page == PAGE_EXTRACT)
+	{
+		/* (back to the sound page, on EXTRACT MUSIC; a copy still going goes on) */
+		if (host.extract_music_reset)
+			host.extract_music_reset();
+		page = PAGE_SOUND;
+		build_items();
+		for (selected = 0; selected < item_count - 1 && items[selected] != ITEM_EXTRACT_MUSIC; selected++)
+			;
+		return;
+	}
 	if (page == PAGE_RENAME)
 	{
 		/* (the name as it was: back to the slot's page, on RENAME) */
@@ -847,6 +866,9 @@ static void choose(int item)
 		break;
 	case ITEM_STATE_DELETE:
 		to_page(PAGE_STATE_DELETE);
+		break;
+	case ITEM_EXTRACT_MUSIC:
+		to_page(PAGE_EXTRACT);
 		break;
 	case ITEM_STATE_DELETE_YES:
 		host.state_delete(state_chosen);
@@ -1279,6 +1301,19 @@ bool menu_event(const SDL_Event *event)
 		return false;
 	if (capture >= 0)
 		return capture_event(event);
+	if (event->type == SDL_DROPFILE)
+	{
+		/* a file dropped on the window: on EXTRACT MUSIC's page, the disc to copy the music of */
+		if (page == PAGE_EXTRACT && host.extract_music)
+		{
+			int track, tracks, percent;
+
+			if (!host.extract_music_state || host.extract_music_state(&track, &tracks, &percent) != 1)
+				host.extract_music(event->drop.file);
+		}
+		SDL_free(event->drop.file);
+		return true;
+	}
 	if (page == PAGE_RENAME)
 	{
 		/* the name: typed with the keys (the arrows, Backspace, Delete, Enter to keep it, Escape to leave it), or
@@ -1794,6 +1829,17 @@ static void item_value(int item, char *out, size_t size)
 	case ITEM_VOICES_VOLUME:
 		snprintf(out, size, "%d%%", s->voices_volume);
 		break;
+	case ITEM_HQ_MUSIC:
+		snprintf(out, size, "%s", !s->hq_music ? "OFF" : host.hq_music_status ? host.hq_music_status() : "ON");
+		break;
+	case ITEM_EXTRACT_MUSIC:
+	{
+		int track, tracks, percent;
+
+		if (host.extract_music_state && host.extract_music_state(&track, &tracks, &percent) == 1)
+			snprintf(out, size, "%d%%", percent);
+		break;
+	}
 	case ITEM_SCALE:
 		snprintf(out, size, "%dX", s->scale);
 		break;
@@ -2172,6 +2218,13 @@ static const char *item_help(int item)
 		return "THE SOUND EFFECTS' VOLUME (SHOTS, EXPLOSIONS, ITEMS), UNDER THE VOLUME ABOVE.";
 	case ITEM_VOICES_VOLUME:
 		return "THE VOICES' VOLUME (THE ANNOUNCER), UNDER THE VOLUME ABOVE.";
+	case ITEM_HQ_MUSIC:
+		return "THE SATURN'S OR PLAYSTATION'S SOUNDTRACK IN PLACE OF THE ARCADE'S MUSIC, FROM YOUR OWN DISC IN THE MUSIC "
+			"FOLDER BESIDE THE GAME: ITS .CHD, ITS .CUE AND .BIN FILES, A .ZIP OF ITS TRACKS, OR ITS TRACKS AS WAV OR FLAC "
+			"FILES. AT THE MUSIC'S VOLUME. ONLY WHAT IS HEARD: THE GAME IS THE SAME.";
+	case ITEM_EXTRACT_MUSIC:
+		return "YOUR DISC'S MUSIC COPIED INTO THE MUSIC FOLDER AS FLAC FILES (LOSSLESS, ABOUT 60% OF ITS SIZE): DROP ITS "
+			".CUE, .CHD OR .ZIP ON THE WINDOW. HQ MUSIC THEN READS THEM, THE DISC NOT NEEDED.";
 	case ITEM_SCALE:
 		return "THE WINDOW'S SIZE, AS TIMES THE ARCADE'S PICTURE.";
 	case ITEM_FULLSCREEN:
@@ -2541,6 +2594,72 @@ void menu_draw(const uint32_t *game, uint32_t *out)
 		else
 			put_centre(out, PANEL_TOP + 3, "EMPTY", GREY);
 	}
+	else if (page == PAGE_EXTRACT)
+	{
+		/* what to drop, how far the copy is, or how it ended (each line 24 at most) */
+		int track = 0, tracks = 0, percent = 0, y = (PANEL_TOP + 3) * 8;
+		const int state = host.extract_music_state ? host.extract_music_state(&track, &tracks, &percent) : 0;
+		const char *result = host.extract_music_result ? host.extract_music_result() : "";
+		char line[64];
+
+		put_centre(out, PANEL_TOP + 1, "EXTRACT MUSIC", GOLD);
+		if (state == 1)
+		{
+			const int left = PANEL_LEFT * 8 + 24, right = (PANEL_RIGHT + 1) * 8 - 24;
+
+			snprintf(line, sizeof(line), "COPYING TRACK %d OF %d", track, tracks);
+			put_centre_y(out, y, line, CYAN);
+			y += 18;
+			fill(out, left, y, right, y + 8, 0x3A2028u);
+			fill(out, left, y, left + (right - left) * percent / 100, y + 8, GOLD);
+			put_centre_y(out, y += 20, "EXTRACTING MUSIC...", GREY);
+		}
+		else if (state == 2)
+		{
+			put_centre_y(out, y, "DONE:", GOLD);
+			put_centre_y(out, y += 12, result, WHITE);
+			put_centre_y(out, y += 20, "IN THE MUSIC FOLDER", GREY);
+			put_centre_y(out, y += 12, "HQ MUSIC PLAYS THEM NOW", GREY);
+			put_centre_y(out, y += 18, "THE DISC'S OWN FILES", GREY);
+			put_centre_y(out, y += 12, "AREN'T NEEDED THERE NOW", GREY);
+		}
+		else
+		{
+			if (state == 3 || result[0])
+			{
+				put_centre_y(out, y, "IT DID NOT WORK:", 0xFF4848u);
+				y += 12;
+				while (*result)
+				{
+					/* (why, in capitals, in lines of 24 at most) */
+					size_t length = strlen(result), cut = length;
+
+					if (length > 24)
+					{
+						for (cut = 24; cut > 0 && result[cut] != ' '; cut--)
+							;
+						if (cut == 0)
+							cut = 24;
+					}
+					for (size_t at = 0; at < cut && at < sizeof(line) - 1; at++)
+						line[at] = (char)toupper((unsigned char)result[at]);
+					line[cut < sizeof(line) - 1 ? cut : sizeof(line) - 1] = '\0';
+					put_centre_y(out, y, line, WHITE);
+					y += 10;
+					result += cut;
+					while (*result == ' ')
+						result++;
+				}
+				y += 8;
+			}
+			put_centre_y(out, y, "DROP YOUR DISC HERE:", WHITE);
+			put_centre_y(out, y += 12, "ITS .CUE, .CHD OR .ZIP", CYAN);
+			put_centre_y(out, y += 12, "(SATURN OR PLAYSTATION)", GREY);
+			put_centre_y(out, y += 18, "ITS MUSIC IS COPIED TO", GREY);
+			put_centre_y(out, y += 12, "THE MUSIC FOLDER AS", GREY);
+			put_centre_y(out, y += 12, "FLAC FILES (ABOUT 60%)", GREY);
+		}
+	}
 	else if (page == PAGE_SAVE_REPLAY)
 	{
 		put_centre(out, PANEL_TOP + 1, "GAME OVER", GOLD);
@@ -2567,7 +2686,7 @@ void menu_draw(const uint32_t *game, uint32_t *out)
 		int y = (PANEL_TOP + ((page == PAGE_CHEATS || page == PAGE_REPLAYS) && cheats_total == 0 ? 8
 			: page == PAGE_REPLAY_MENU || page == PAGE_DELETE || page == PAGE_STATE_MENU || page == PAGE_STATE_DELETE
 			? 14 : page == PAGE_SAVE_REPLAY ? 9
-			: page == PAGE_UPDATE ? 19 : 4)) * 8;
+			: page == PAGE_UPDATE ? 19 : page == PAGE_EXTRACT ? 21 : 4)) * 8;
 
 		if (!listed && item_count > 1)
 		{
@@ -2647,6 +2766,8 @@ void menu_draw(const uint32_t *game, uint32_t *out)
 		put_hints(out, "A: CHOOSE", "B: BACK");
 	else if (page == PAGE_RENAME)
 		put_hints(out, "ENTER / A: KEEP THE NAME", "ESC / B: AS IT WAS");
+	else if (page == PAGE_EXTRACT)
+		put_hints(out, "", "B: BACK");
 	else if (page == PAGE_STATES)
 		put_hints(out, "A: CHOOSE   <>: 15 SLOTS", "B: BACK");
 	else if (page == PAGE_STATE_MENU || page == PAGE_STATE_DELETE)
