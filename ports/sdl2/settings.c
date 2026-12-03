@@ -147,6 +147,8 @@ void settings_defaults(settings *s)
 	s->sound = true;
 	s->volume = 100;
 	s->music_volume = s->effects_volume = s->voices_volume = 100;
+	s->hq_music = false;
+	s->hq_music_path[0] = '\0';
 	snprintf(s->rom, sizeof(s->rom), "rom");
 	snprintf(s->cheats, sizeof(s->cheats), "cheats/ddonpach.xml");
 	for (int player = 0; player < 2; player++)
@@ -423,6 +425,15 @@ static bool take(settings *s, const char *section, const char *name, char *value
 			return parse_int(value, 0, 100, &s->effects_volume);
 		if (!SDL_strcasecmp(name, "voices"))
 			return parse_int(value, 0, 100, &s->voices_volume);
+		if (!SDL_strcasecmp(name, "hq_music"))
+			return parse_bool(value, &s->hq_music);
+		if (!SDL_strcasecmp(name, "hq_music_path"))
+		{
+			if (strlen(value) >= sizeof(s->hq_music_path))
+				return false;
+			strcpy(s->hq_music_path, value);
+			return true;
+		}
 		return false;
 	}
 	if (!SDL_strcasecmp(section, "training"))
@@ -739,7 +750,13 @@ const char *settings_save(const settings *s, const char *path)
 		file);
 	fprintf(file, "music = %d\n", s->music_volume);
 	fprintf(file, "effects = %d\n", s->effects_volume);
-	fprintf(file, "voices = %d\n\n", s->voices_volume);
+	fprintf(file, "voices = %d\n", s->voices_volume);
+	fputs("; the home versions' music in place of the arcade's: the Saturn's or the PlayStation's, from your own disc\n"
+		"; (its .chd, its .cue with the .bin files, a .zip of its tracks as WAV files, or the tracks as WAV or FLAC\n"
+		"; files named by their number, \"Track 04.flac\"), in hq_music_path (empty: the music folder beside the\n"
+		"; game). Only what is heard: the game is the same\n", file);
+	fprintf(file, "hq_music = %s\n", s->hq_music ? "true" : "false");
+	fprintf(file, "hq_music_path = %s\n\n", s->hq_music_path);
 
 	fputs("[training]\n", file);
 	fputs("; the main menu's TRAINING: the stage, 0-12 (1-1 ... 1-6, 2-1 ... 2-6, 12 2-7: the second loop's Area 7),\n"

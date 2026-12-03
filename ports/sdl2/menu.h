@@ -43,6 +43,13 @@ typedef struct
 	const char *(*state_detail)(int slot, int line);    /* what it holds, line by line (0-3): NULL past them */
 	void (*state_rename)(int slot, const char *name);   /* its name, the player's ("": the one made again) */
 	void (*state_delete)(int slot);   /* the slot emptied */
+	void (*apply_hq_music)(void);      /* options->hq_music: the player's disc looked for, or let go */
+	const char *(*hq_music_status)(void);    /* the disc found ("SATURN", "NO DISC FOUND": hq_songs.h) */
+	bool (*extract_music)(const char *disc);  /* the disc dropped on the window: its music copied into the music
+	                                             folder (music_extract.h); false if it isn't one */
+	int (*extract_music_state)(int *track, int *tracks, int *percent);    /* 0 idle, 1 copying, 2 done, 3 failed */
+	const char *(*extract_music_result)(void);    /* what it wrote, or why not */
+	void (*extract_music_reset)(void);        /* its end shown: back to idle */
 	void (*main_menu)(void);    /* the board reset and kept at its start, for the main menu (then it shows) */
 	bool (*training)(void);     /* the game run to the training's place (options' [training]): false if it failed */
 	bool (*in_training)(void);  /* a training game is being played */

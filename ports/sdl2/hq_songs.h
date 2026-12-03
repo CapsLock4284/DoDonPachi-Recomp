@@ -12,8 +12,10 @@
  *    in another order; their long tracks loop the arcade's song again and again, sample for sample (so their loops
  *    join exactly). Matched by their notes against the arcade's; the ship select's (the Saturn's track 13, the
  *    PlayStation's 6) and the continue's and name entry's (2 and 5) found by the owner's ear.
- *    Not on the Saturn's disc: the stage clear's (the arcade's own heard; the PlayStation's track 4 has it). The
- *    Saturn's credits (track 12, by ear) follow its ending's track, the arcade's ending song going on through both
+ *    The Saturn's stage clear isn't a CD track (its sound chip plays it, from the game's data): the arcade's own
+ *    heard (the PlayStation's track 4 has it). The Saturn's credits (track 12, by ear) follow its ending's track,
+ *    the arcade's ending song going on through both; once the disc's ending tracks have ended, the arcade's ending
+ *    song is heard again to its end
  */
 #ifndef DDONPACH_HQ_SONGS_H
 #define DDONPACH_HQ_SONGS_H

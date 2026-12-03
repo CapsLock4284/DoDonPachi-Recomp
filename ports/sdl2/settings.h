@@ -125,6 +125,8 @@ typedef struct
 	int music_volume;           /* 0-100 each: the music, the sound effects and the voices on their own (the board's */
 	int effects_volume;         /* description says which sound is which: cave/board.h), under 'volume' */
 	int voices_volume;
+	bool hq_music;              /* the home versions' music in place of the arcade's (hq_songs.h) */
+	char hq_music_path[512];    /* where the player's disc is (empty: the music folder beside the program) */
 	/* [files] */
 	char rom[512];
 	char eeprom[512];           /* empty: ddonpach.eeprom beside the program */

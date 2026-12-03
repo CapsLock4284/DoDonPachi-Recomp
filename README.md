@@ -237,6 +237,11 @@ on the chip's voice 0); the voices (#44-#54) were chosen by ear; the rest are ef
 the game, its timing and the sound chip's interrupt are the same at any levels (checked through both loops; at 100%
 the sound is the same as before, sample for sample).
 
+HQ MUSIC (SETTINGS > SOUND): the Saturn's or PlayStation's soundtrack in place of the arcade's music, from your own
+disc in a `music` folder beside the game (its `.chd`, `.cue`/`.bin`, a `.zip` of its WAV tracks, or WAV/FLAC files):
+each song starts and loops where the arcade's does. EXTRACT MUSIC copies a disc's music there as FLAC files (drop
+the disc on the window).
+
 Difficulty (DIFFICULTY in the game options): EASY, NORMAL (the arcade's default), HARD or VERY HARD, the test mode's
 own GAME DIFFICULTY setting, so there is no need to go into the test mode for it. It sets each stage's base rank (how
 hard the enemies' patterns are): EASY keeps it at the lowest all game, NORMAL raises it stage by stage, HARD starts

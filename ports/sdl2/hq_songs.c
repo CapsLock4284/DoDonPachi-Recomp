@@ -48,7 +48,7 @@ static const hq_song songs[DISCS][SONGS] = {
 		{ 5, 0.0f, 0.0f, 56.4718f },
 		{ 6, 0.0f, 0.0f, 59.5989f },
 		{ 8, 0.25f, 55.9243f, 111.5977f },
-		{ 0, 0.0f, 0.0f, 0.0f },             /* (not on it: the arcade's) */
+		{ 0, 0.0f, 0.0f, 0.0f },             /* (its sound chip's, not a CD track: the arcade's) */
 		{ 11, 0.80f, 0.80f, 26.789f },
 		{ 9, 0.60f, 0.60f, 21.763f },
 		{ 10, 0.0f, 0.0f, 0.0f },
@@ -73,6 +73,7 @@ static const hq_song songs[DISCS][SONGS] = {
    its credits, about 117 s, the Saturn's track 10 is 90 s). The PlayStation's track 12 is silence: none */
 static const hq_song credits[DISCS] = { { 12, 0.0f, 0.0f, 0.0f }, { 0, 0.0f, 0.0f, 0.0f } };
 #define SONG_CREDITS SONGS    /* (song_now while they play: no sound of the arcade's starts them) */
+#define SONG_ARCADE (SONGS + 1)    /* (song_now once the ending's tracks have ended: the arcade's song heard again) */
 
 static int disc = -1;
 static char status[64] = "NO DISC FOUND";
@@ -163,6 +164,13 @@ void hq_songs_frame(bool on)
 		{
 			hq_music_play(&credits[disc]);
 			song_now = SONG_CREDITS;
+		}
+		else if ((song_now == SONG_ENDING || song_now == SONG_CREDITS) && hq_music_ended())
+		{
+			/* the arcade's ending goes on longer than the disc's (the PlayStation's track 8 is 90 s, the arcade's
+			   ending and credits about 117 s): its own song heard again to the end, not silence (the owner) */
+			hq_music_play(NULL);
+			song_now = SONG_ARCADE;
 		}
 	}
 	else if (was_playing && ++quiet >= SILENT_FRAMES)

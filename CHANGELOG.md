@@ -11,10 +11,11 @@ notes). The release zip carries this file as `CHANGES.txt`.
   HQ MUSIC plays the home versions' CD music in place of the arcade's, in stereo, from your own disc in the `music`
   folder beside the game: its `.chd`, its `.cue` with the `.bin` files, a `.zip` of its tracks as WAV files, or its
   tracks as WAV or FLAC files named by their number. Each arcade song was matched to its CD track: the stages, the
-  bosses (Hibachi's too), between the loops, 2-7, the ending (the Saturn's credits track after it), the ship
-  select, and the continue and name entry; the discs' long tracks loop the song sample for sample, so their loops
-  join exactly. The stage clear's song isn't on the Saturn's disc (the arcade's heard). The game itself is the same (its timing and slowdown too). Off
-  by default; `hq_music` and `hq_music_path` in `ddonpach.ini`, at the MUSIC volume.
+  bosses (Hibachi's too), between the loops, 2-7, the ending (the Saturn's credits track after it, then the
+  arcade's ending song again if the credits go on longer), the ship select, and the continue and name entry; the
+  discs' long tracks loop the song sample for sample, so their loops join exactly. The Saturn plays its stage clear from the game's data, not a CD track, so with its disc the
+  arcade's is heard there. The game itself is the same (its timing and slowdown too). Off by default; `hq_music`
+  and `hq_music_path` in `ddonpach.ini`, at the MUSIC volume.
 - **EXTRACT MUSIC**: SETTINGS > SOUND > EXTRACT MUSIC copies your disc's music into the `music` folder as FLAC
   files: drop its `.cue`, `.chd` or `.zip` on the game window. Lossless, about 60% of the disc's audio, while the
   game goes on; HQ MUSIC then plays them, the disc not needed.

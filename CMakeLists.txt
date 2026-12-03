@@ -135,15 +135,20 @@ if(SDL2_FOUND)
 		set(CAVE_PORT_PATHS runtime/port/paths.c)
 	endif()
 	set(CAVE_PORT_KIT ${CAVE_PORT_PATHS} runtime/port/updater.c runtime/port/crt.c runtime/port/scaler.c
-		runtime/port/layer_filter.c runtime/port/file_save.c runtime/port/gadget_canvas.c)
+		runtime/port/layer_filter.c runtime/port/file_save.c runtime/port/gadget_canvas.c runtime/port/cd_audio.c
+		runtime/port/hq_music.c runtime/port/flac_write.c runtime/port/music_extract.c)
+	# (libchdr, BSD-3-Clause, in the port kit: the player's .chd for the home versions' music, cd_audio.c; FLAC
+	# through its dr_flac; its own lzma, miniz and zstd, built as it builds them)
+	set(CHDR_WANT_TESTS OFF CACHE BOOL "" FORCE)
+	add_subdirectory(runtime/port/third_party/libchdr EXCLUDE_FROM_ALL)
 	add_executable(ddonpach WIN32 ports/sdl2/main.c ports/sdl2/settings.c ports/sdl2/pads.c ports/sdl2/rom_drop.c
 		ports/sdl2/crash_log.c ports/sdl2/menu.c ports/sdl2/hiscore.c
 		ports/sdl2/widgets.c ports/sdl2/training.c ports/sdl2/replay.c
 		ports/sdl2/hitbox.c ports/sdl2/game_watch.c ports/sdl2/achievements.c ports/sdl2/stats.c
 		ports/sdl2/own_cheats.c ports/sdl2/ui_sound.c ports/sdl2/playtest.c
-		ports/sdl2/gadgets.c ${CAVE_PORT_KIT})
+		ports/sdl2/gadgets.c ports/sdl2/hq_songs.c ${CAVE_PORT_KIT})
 	target_include_directories(ddonpach PRIVATE runtime/port)
-	target_link_libraries(ddonpach PRIVATE ddonpach_game ${DDONPACH_SDL2})
+	target_link_libraries(ddonpach PRIVATE ddonpach_game ${DDONPACH_SDL2} chdr-static)
 	target_compile_definitions(ddonpach PRIVATE DDONPACH_VERSION="${PROJECT_VERSION}" CAVE_PORT_FOLDER="DoDonPachi"
 		CAVE_PORT_STEM="ddonpach")
 	add_custom_command(TARGET ddonpach POST_BUILD    # (the gamepads' layouts beside the program: pads.h)
