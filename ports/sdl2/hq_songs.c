@@ -69,6 +69,11 @@ static const hq_song songs[DISCS][SONGS] = {
 	},
 };
 
+/* after the ending's track, the credits' (the owner's ear: the Saturn's 12; the arcade's ending song goes on through
+   its credits, about 117 s, the Saturn's track 10 is 90 s). The PlayStation's track 12 is silence: none */
+static const hq_song credits[DISCS] = { { 12, 0.0f, 0.0f, 0.0f }, { 0, 0.0f, 0.0f, 0.0f } };
+#define SONG_CREDITS SONGS    /* (song_now while they play: no sound of the arcade's starts them) */
+
 static int disc = -1;
 static char status[64] = "NO DISC FOUND";
 static int song_now = -1;
@@ -144,12 +149,21 @@ void hq_songs_frame(bool on)
 			const int song = song_of(start);
 
 			if (song != song_now)
+			{
 				hq_music_play(song >= 0 && songs[disc][song].track ? &songs[disc][song] : NULL);
+				if (song == SONG_ENDING && songs[disc][song].track && credits[disc].track)
+					hq_music_prefetch(credits[disc].track);
+			}
 			song_now = song;
 		}
 		last_start = start;
 		was_playing = true;
 		quiet = 0;
+		if (song_now == SONG_ENDING && credits[disc].track && hq_music_ended())
+		{
+			hq_music_play(&credits[disc]);
+			song_now = SONG_CREDITS;
+		}
 	}
 	else if (was_playing && ++quiet >= SILENT_FRAMES)
 	{

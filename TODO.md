@@ -80,9 +80,10 @@ full, so no label or value may run into another.
       (#59, start $315EA6) = 13 / 06 (the owner found it by ear, 02-12-2026: the same samples on both; it repeats
       every 29.989 s, not exactly, so looped 1.0-30.99 s with the crossfade), the continue and name entry (#58,
       $200000) = 02 / 05 (the owner by ear, the name entry; its notes 0.98 like #58's, the others 0.93; the same
-      samples on both; looped 1.0-38.48 s, 4 times its 9.371 s). #65 ($167D98) never heard. The program's table of the 11 songs at $6D132 (pointers) and $6D15E on
-      (each: start, loop start, loop end, end). The Saturn's 03, 07, 12 and the PS's 12
-      left (the Saturn's 07 also the bosses' song, a second take). Told apart by track 4 (424 s or 10.9 s).
+      samples on both; looped 1.0-38.48 s, 4 times its 9.371 s). The Saturn's 12 the credits (the owner by ear:
+      after the ending's 10, hq_music_ended and hq_music_prefetch; the PS's 12 is 180 s of silence). #65 ($167D98)
+      never heard. The program's table of the 11 songs at $6D132 (pointers) and $6D15E on (each: start, loop start,
+      loop end, end). The Saturn's 03 and 07 left (the Saturn's 07 also the bosses' song, a second take). Told apart by track 4 (424 s or 10.9 s).
       ports/sdl2/hq_songs.c, SOUND > HQ MUSIC and EXTRACT MUSIC, stereo; checked with tests/hq_music_check on both
       CHDs (ship select arcade, stage 1, the boss, the clear, stage 2). To hear: build/hq_music_listen.wav
 - [ ] **The picture and the slowdown against the real MAME** (owner, 23-11-2026: first on the list; the slowdown part
