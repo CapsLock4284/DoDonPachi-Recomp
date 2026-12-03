@@ -53,7 +53,17 @@ full, so no label or value may run into another.
       options have SAVE / LOAD STATE and STATE SLOT, a state saved in training loading as a training game with its
       own place (refcounted kept_place). The menu's pages checked headless (pictures). To try in the game
 - [ ] The same save states in DonPachi Recomp and ESP Ra.De. Recomp, once tried in DoDonPachi
-- [ ] **The PS1/Saturn HQ soundtrack** (DonPachi Recomp #8, BPzeBanshee): an option (off by default) playing the
+- [ ] **Hands-off testing** (the owner, 02-12-2026; found by two bugs that night: DoDonPachi's HQ music crashed at the
+      stage 2 song's first loop, and its MUSIC and EFFECTS volume changed HQ MUSIC instead): `tests/soak.sh`, one
+      script run in WSL before a commit or overnight, PASS or FAIL a line at its end. (1) The tools built with
+      AddressSanitizer (and UBSan), so a bad read stops at its line even where the program would go on. (2) Whole
+      games played by tests/player.h with the HQ music on, both discs, both loops and the ending: every song started,
+      looped and changed many times. (3) Every menu page's entries pressed left and right, each changing its own
+      setting only (the settings compared before and after), new entries checked by themselves. (4) The `.inp` runs
+      kept played again and ended where they did before (the game and its slowdown unchanged). Not on GitHub (the
+      ROMs are needed): on the owner's machine, maybe a nightly scheduled task. DoDonPachi first, then DonPachi and
+      ESP Ra.De.
+- [x] **The PS1/Saturn HQ soundtrack** (DonPachi Recomp #8, BPzeBanshee): an option (off by default) playing the
       home versions' soundtrack in place of the arcade's music, from the .zip of .wavs the community shares (as Final
       Burn Alpha/Neo did; OGG/FLAC maybe later): the port seeing which song the game starts and playing the file
       instead, the game itself untouched. The player's own files, never in the repo. DoDonPachi too, if its home
@@ -61,6 +71,16 @@ full, so no label or value may run into another.
 
 ## Next
 
+      DoDonPachi's, 02-12-2026 (DonPachi Recomp's SDK parts: hq_music, cd_audio, flac_write, music_extract): the
+      arcade's 11 songs (#55-#65) each one looped sound on the YMZ280B's voice 0, known by its start (tests/music_log;
+      Hibachi has the bosses' #56: tests/hibachi_music). The owner's Saturn and PlayStation discs (CHDs) hold the same
+      recordings in another order (most of them identical), their long tracks the song looped again and again sample
+      for sample: stages 1/4 = Saturn 04 / PS 07, 2/5 = 05 / 02, 3/6 = 06 / 10, bosses = 08 / 03, between the loops =
+      11 / 09, 2-7 = 09 / 11, the ending = 10 / 08, the stage clear = PS 04 (not on the Saturn's). Not on either: the
+      ship select's (#59), the continue's (#58); #65 never heard. The Saturn's 02, 03, 07, 12, 13 and the PS's 05, 06,
+      12 left (the Saturn's 07 also the bosses' song, a second take). Told apart by track 4 (424 s or 10.9 s).
+      ports/sdl2/hq_songs.c, SOUND > HQ MUSIC and EXTRACT MUSIC, stereo; checked with tests/hq_music_check on both
+      CHDs (ship select arcade, stage 1, the boss, the clear, stage 2). To hear: build/hq_music_listen.wav
 - [ ] **The picture and the slowdown against the real MAME** (owner, 23-11-2026: first on the list; the slowdown part
       parked 26-11-2026, see its last item): a Lua script for
       the owner's own MAME (`mame ddonpach -autoboot_script ...`) that plays tests/player.h's inputs by the VBLANK,
