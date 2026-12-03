@@ -1,0 +1,162 @@
+/**
+ *    Name:        hq_songs.c
+ *    Description: DoDonPachi's songs and the home versions' tracks they are (hq_songs.h)
+ *    Version:     0.1.0
+ *    Created:     02-12-2026
+ *
+ *    license:BSD-3-Clause
+ */
+#include "hq_songs.h"
+
+#include "hq_music.h"
+#include "paths.h"
+
+#include "cave/machine.h"
+
+#include <stdint.h>
+#include <stdio.h>
+
+#define SILENT_FRAMES 20        /* the music's voice quiet this long: the song has ended */
+
+enum
+{
+	SONG_STAGE_1, SONG_STAGE_2, SONG_STAGE_3, SONG_BOSS, SONG_STAGE_CLEAR, SONG_BETWEEN_LOOPS, SONG_AREA_7,
+	SONG_ENDING, SONG_SHIP_SELECT, SONGS
+};
+
+/* each song's sound: where it starts in the samples' ROM (bytes) */
+static const uint32_t starts[SONGS] = {
+	0x3517D2u,    /* #60: stages 1 and 4 */
+	0x2130C8u,    /* #55: stages 2 and 5 */
+	0x0018F0u,    /* #63: stages 3 and 6 */
+	0x2815C7u,    /* #56: the bosses (Hibachi's too) */
+	0x300000u,    /* #57: a stage cleared */
+	0x193993u,    /* #62: between the loops */
+	0x1C640Cu,    /* #64: 2-7 */
+	0x3C04F5u,    /* #61: the ending */
+	0x315EA6u,    /* #59: the ship select (the program's table at $6D198: start, loop $315EC6-$3517D2) */
+};
+
+enum { DISC_SATURN, DISC_PLAYSTATION, DISCS };
+
+/* each song on each disc: its track, where it begins, where it loops (seconds from the track's INDEX 01). The long
+   tracks' loops are where they repeat exactly; 2-7's and between the loops' by their onsets (a crossfade) */
+static const hq_song songs[DISCS][SONGS] = {
+	{   /* the Saturn's */
+		{ 4, 1.18f, 57.9435f, 114.7089f },
+		{ 5, 0.0f, 0.0f, 56.4718f },
+		{ 6, 0.0f, 0.0f, 59.5989f },
+		{ 8, 0.25f, 55.9243f, 111.5977f },
+		{ 0, 0.0f, 0.0f, 0.0f },             /* (not on it: the arcade's) */
+		{ 11, 0.80f, 0.80f, 26.789f },
+		{ 9, 0.60f, 0.60f, 21.763f },
+		{ 10, 0.0f, 0.0f, 0.0f },
+		{ 13, 0.0f, 1.0f, 30.9894f },        /* (found by the owner by ear; it repeats every 29.989 s, not exactly) */
+	},
+	{   /* the PlayStation's: the same recordings in another order */
+		{ 7, 1.18f, 57.9435f, 114.7089f },
+		{ 2, 0.0f, 0.0f, 56.4718f },
+		{ 10, 0.0f, 0.0f, 59.5989f },
+		{ 3, 0.35f, 56.0277f, 111.7011f },
+		{ 4, 0.15f, 0.0f, 0.0f },
+		{ 9, 0.80f, 0.80f, 26.789f },
+		{ 11, 0.0f, 0.0f, 21.165f },
+		{ 8, 0.0f, 0.0f, 0.0f },
+		{ 6, 0.0f, 1.0f, 30.9894f },         /* (the Saturn's track 13, the same samples) */
+	},
+};
+
+static int disc = -1;
+static char status[64] = "NO DISC FOUND";
+static int song_now = -1;
+static uint32_t last_start;
+static bool was_playing;
+static int quiet;
+
+bool hq_songs_open(const char *path)
+{
+	char where[1024], why[256];
+
+	hq_songs_close();
+	paths_find(path && path[0] ? path : "music", where, sizeof(where));
+	if (!hq_music_open(where, why, sizeof(why)))
+	{
+		fprintf(stderr, "hq music: %s\n", why);
+		snprintf(status, sizeof(status), "NO DISC FOUND");
+		return false;
+	}
+	{
+		/* the disc told by its track 4: the Saturn's stages 1 and 4 (424 s), the PlayStation's stage clear (10.9 s) */
+		const double seconds = cd_audio_track_length(hq_music_disc(), 4) / (double)CD_AUDIO_RATE;
+
+		disc = seconds > 400.0 && seconds < 450.0 ? DISC_SATURN : seconds > 8.0 && seconds < 14.0 ? DISC_PLAYSTATION : -1;
+		if (disc < 0)
+		{
+			fprintf(stderr, "hq music: %s (%s): its track 4 isn't DoDonPachi's (%.1f s)\n", where,
+				cd_audio_kind(hq_music_disc()), seconds);
+			snprintf(status, sizeof(status), "WRONG DISC");
+			hq_music_close();
+			return false;
+		}
+		snprintf(status, sizeof(status), "%s", disc == DISC_SATURN ? "SATURN" : "PLAYSTATION");
+		fprintf(stderr, "hq music: %s (%s), the %s disc\n", where, cd_audio_kind(hq_music_disc()),
+			disc == DISC_SATURN ? "Saturn" : "PlayStation");
+	}
+	return true;
+}
+
+void hq_songs_close(void)
+{
+	hq_music_close();
+	disc = -1;
+	song_now = -1;
+	was_playing = false;
+}
+
+static int song_of(uint32_t start)
+{
+	for (int song = 0; song < SONGS; song++)
+		if (starts[song] == start)
+			return song;
+	return -1;
+}
+
+void hq_songs_frame(bool on)
+{
+	const cave_ymz_voice *const voice = &cave_board.sound.ymz280b.voice[0];
+	const uint32_t start = voice->start / 2u;    /* (in nibbles: its byte) */
+
+	if (!on || disc < 0)
+	{
+		if (song_now >= 0)
+			hq_music_play(NULL);
+		song_now = -1;
+		was_playing = false;
+		return;
+	}
+	if (voice->playing)
+	{
+		if (!was_playing || start != last_start)
+		{
+			const int song = song_of(start);
+
+			if (song != song_now)
+				hq_music_play(song >= 0 && songs[disc][song].track ? &songs[disc][song] : NULL);
+			song_now = song;
+		}
+		last_start = start;
+		was_playing = true;
+		quiet = 0;
+	}
+	else if (was_playing && ++quiet >= SILENT_FRAMES)
+	{
+		hq_music_play(NULL);
+		song_now = -1;
+		was_playing = false;
+	}
+}
+
+const char *hq_songs_status(void)
+{
+	return status;
+}

@@ -1,0 +1,32 @@
+/**
+ *    Name:        hq_songs.h
+ *    Description: DoDonPachi's songs and the home versions' tracks they are (the Saturn's and the PlayStation's), for
+ *                 SOUND > HQ MUSIC (Cave68kSDK's hq_music.h; DonPachi Recomp issue #8, as DonPachi Recomp's)
+ *    Version:     0.1.0
+ *    Created:     02-12-2026
+ *
+ *    license:BSD-3-Clause
+ *    The arcade plays each song as one looped sound on the YMZ280B's voice 0 (#55-#65, the board's description): a
+ *    song is known by where its sound starts (logged through both loops, 2-7, the ending and the continue:
+ *    tests/music_log; Hibachi has the bosses' song: tests/hibachi_music). The two discs hold the same recordings
+ *    in another order; their long tracks loop the arcade's song again and again, sample for sample (so their loops
+ *    join exactly). Matched by their notes against the arcade's; the ship select's by the owner's ear (the Saturn's
+ *    track 13, the PlayStation's 6). Not on the discs: the continue's song (the arcade's own heard), the stage clear's on the Saturn's (the PlayStation's track 4 has it)
+ */
+#ifndef DDONPACH_HQ_SONGS_H
+#define DDONPACH_HQ_SONGS_H
+
+#include <stdbool.h>
+
+/* The player's disc at 'path' (empty: the music folder beside the program) looked for and opened: false if there is
+   none, its reason kept for hq_songs_status */
+bool hq_songs_open(const char *path);
+void hq_songs_close(void);
+
+/* Once a board frame, the game's music watched: its song's track played, or stopped (on, the option) */
+void hq_songs_frame(bool on);
+
+/* The disc found, for the menu: "SATURN", "PLAYSTATION", "NO DISC FOUND", "WRONG DISC" */
+const char *hq_songs_status(void);
+
+#endif

@@ -7,6 +7,19 @@ notes). The release zip carries this file as `CHANGES.txt`.
 ## Unreleased
 
 ### Added
+- **HQ MUSIC: the Saturn's or PlayStation's soundtrack** (as DonPachi Recomp's, its issue #8): SETTINGS > SOUND >
+  HQ MUSIC plays the home versions' CD music in place of the arcade's, in stereo, from your own disc in the `music`
+  folder beside the game: its `.chd`, its `.cue` with the `.bin` files, a `.zip` of its tracks as WAV files, or its
+  tracks as WAV or FLAC files named by their number. Each arcade song was matched to its CD track: the stages, the
+  bosses (Hibachi's too), between the loops, 2-7, the ending and the ship select (the Saturn's track 13, the
+  PlayStation's 6: found by ear); the discs' long tracks loop the song sample for sample, so their loops join
+  exactly. The continue's song isn't on the discs (the arcade's heard), nor is the stage clear's on the Saturn's. The game itself is the same (its timing and slowdown too). Off
+  by default; `hq_music` and `hq_music_path` in `ddonpach.ini`, at the MUSIC volume.
+- **EXTRACT MUSIC**: SETTINGS > SOUND > EXTRACT MUSIC copies your disc's music into the `music` folder as FLAC
+  files: drop its `.cue`, `.chd` or `.zip` on the game window. Lossless, about 60% of the disc's audio, while the
+  game goes on; HQ MUSIC then plays them, the disc not needed.
+- **A `music` folder in the downloads**, beside the game, with a README on what to put in it.
+- **The sound is stereo** (the board's own still the same in both sides): for the HQ music's.
 - **More save states, with names, and in training** (GitHub issue #7): 100 slots instead of 5. OPTIONS > STATE SLOT
   (A) lists them, each with a name made from the game (its stage, ship and style; TR for a training game's), and
   for each SAVE HERE, LOAD, RENAME (typed with the keys, or letter by letter with the gamepad) and DELETE; F5 / F8

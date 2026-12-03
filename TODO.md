@@ -76,9 +76,12 @@ full, so no label or value may run into another.
       Hibachi has the bosses' #56: tests/hibachi_music). The owner's Saturn and PlayStation discs (CHDs) hold the same
       recordings in another order (most of them identical), their long tracks the song looped again and again sample
       for sample: stages 1/4 = Saturn 04 / PS 07, 2/5 = 05 / 02, 3/6 = 06 / 10, bosses = 08 / 03, between the loops =
-      11 / 09, 2-7 = 09 / 11, the ending = 10 / 08, the stage clear = PS 04 (not on the Saturn's). Not on either: the
-      ship select's (#59), the continue's (#58); #65 never heard. The Saturn's 02, 03, 07, 12, 13 and the PS's 05, 06,
-      12 left (the Saturn's 07 also the bosses' song, a second take). Told apart by track 4 (424 s or 10.9 s).
+      11 / 09, 2-7 = 09 / 11, the ending = 10 / 08, the stage clear = PS 04 (not on the Saturn's), the ship select
+      (#59, start $315EA6) = 13 / 06 (the owner found it by ear, 02-12-2026: the same samples on both; it repeats
+      every 29.989 s, not exactly, so looped 1.0-30.99 s with the crossfade). Not on either: the continue's (#58,
+      $200000); #65 ($167D98) never heard. The program's table of the 11 songs at $6D132 (pointers) and $6D15E on
+      (each: start, loop start, loop end, end). The Saturn's 02, 03, 07, 12 and the PS's 05, 12
+      left (the Saturn's 07 also the bosses' song, a second take). Told apart by track 4 (424 s or 10.9 s).
       ports/sdl2/hq_songs.c, SOUND > HQ MUSIC and EXTRACT MUSIC, stereo; checked with tests/hq_music_check on both
       CHDs (ship select arcade, stage 1, the boss, the clear, stage 2). To hear: build/hq_music_listen.wav
 - [ ] **The picture and the slowdown against the real MAME** (owner, 23-11-2026: first on the list; the slowdown part
