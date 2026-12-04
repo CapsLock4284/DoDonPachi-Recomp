@@ -11,7 +11,7 @@
 #include "cave/video.h"
 
 #define FILE_SAVE_SYNC    /* (the port's files written at once: no SDL here) */
-#include "../ports/sdl2/file_save.c"
+#include "../runtime/port/file_save.c"
 #include "../ports/sdl2/hiscore.c"    /* (the port's, as it puts the table back) */
 
 #include <stdio.h>
@@ -79,7 +79,15 @@ int main(int argc, char **argv)
 		video_latch_sprites();
 		hiscore_frame(header[14] != 0, false);
 	}
-	printf("played to the end: board frame %llu, no stop\n", (unsigned long long)cave_board.frame);
+	{
+		/* (and the game's work RAM then, as a number: tests/soak.sh keeps it, to see the game the same next time) */
+		uint32_t hash = 2166136261u;
+
+		for (uint32_t address = CAVE_WORK_RAM; address < CAVE_WORK_RAM + CAVE_WORK_RAM_SIZE; address++)
+			hash = (hash ^ *cave_work_ram_byte(address)) * 16777619u;
+		printf("played to the end: board frame %llu, no stop, work RAM %08lX\n", (unsigned long long)cave_board.frame,
+			(unsigned long)hash);
+	}
 	if (getenv("ENDSHOT"))
 	{
 		static uint32_t board[VIDEO_WIDTH * VIDEO_HEIGHT], picture[VIDEO_WIDTH * VIDEO_HEIGHT];

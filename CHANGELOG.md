@@ -6,7 +6,12 @@ notes). The release zip carries this file as `CHANGES.txt`.
 
 ## Unreleased
 
-Nothing yet.
+### Added
+- **Hands-off testing** (for the project, not the game): `tests/soak.sh` builds the test tools with AddressSanitizer
+  and UBSan and runs the options menu (each entry changing its own setting only), whole games with the HQ music on
+  each disc and a game lost, the replays, the slowdown against its last run and the kept runs' inputs, a PASS or
+  FAIL line for each. `QUICK=1` for a few minutes. It would have found the HQ music's crash at stage 2's loop and
+  the MUSIC and EFFECTS volume changing HQ MUSIC (both put back to try it: both found).
 
 ## v0.9.0 (2026-12-03)
 

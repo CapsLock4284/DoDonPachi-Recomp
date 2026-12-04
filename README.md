@@ -381,6 +381,20 @@ sh tests/build.sh                     # tests/bin/boot, tests/bin/diag
 cd rom && ../tests/bin/boot 3000 ddonpach.zip    # pictures every 100 frames (boot_NNNNN.ppm)
 ```
 
+**Hands-off testing.** `tests/soak.sh` (WSL or Linux, with SDL2's development files) builds the test tools with
+AddressSanitizer and UBSan, so a bad read or write stops a run at its line even where the game would have gone on,
+then runs them: every options menu entry pressed left and right, two entries changing the same setting failing
+(`tests/menu_check`); whole games with the HQ music on, for each disc in `music/`, and a game lost to its continue
+(`tests/hq_music_check`); replays recorded and played back (`tests/replay_check`); the slowdown, frame by frame,
+against its last run (`tests/slowdown_check`); and each kept run's inputs (`build/bin/*.inp`) played to where they
+ended last time. A PASS, FAIL or SKIP line a check at the end; logs in `tests/bin/soak/logs`.
+
+```sh
+QUICK=1 sh tests/soak.sh              # a few minutes: before a commit
+sh tests/soak.sh                      # about 20 minutes: before a release, or overnight
+ONLY="menu music" sh tests/soak.sh    # some of the checks: menu, music, replays, slowdown, runs
+```
+
 ## Checking it against the original
 
 `tools/cref/cref_timed` runs the original 68000 program on MAME's 68000 core (from `tools/core`) with the same

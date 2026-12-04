@@ -75,7 +75,12 @@ full, so no label or value may run into another.
       setting only (the settings compared before and after), new entries checked by themselves. (4) The `.inp` runs
       kept played again and ended where they did before (the game and its slowdown unchanged). Not on GitHub (the
       ROMs are needed): on the owner's machine, maybe a nightly scheduled task. DoDonPachi first, then DonPachi and
-      ESP Ra.De.
+      ESP Ra.De. DoDonPachi's done, 03-12-2026: tests/soak.sh (QUICK=1 a few minutes, all about 20; ONLY= some),
+      tests/menu_check (new: two entries changing one setting, or one used and not saved, fail), hq_music_check ("-":
+      no .wav; MORTAL=1), replay_check, slowdown_check against its last run, replay_crash's ends kept (now with a hash
+      of the work RAM; its file_save.c path mended, as achievements_check's and panels_shot's). Both bugs put back:
+      both found. It found too video.c's sprite row taken from left of the row (UBSan), and needed tasks.c's switches
+      of stacks told to ASan (Cave68kSDK). libchdr built from its sources (no cmake). DonPachi and ESP Ra.De. next
 - [x] **The PS1/Saturn HQ soundtrack** (DonPachi Recomp #8, BPzeBanshee): an option (off by default) playing the
       home versions' soundtrack in place of the arcade's music, from the .zip of .wavs the community shares (as Final
       Burn Alpha/Neo did; OGG/FLAC maybe later): the port seeing which song the game starts and playing the file
