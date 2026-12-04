@@ -387,7 +387,8 @@ then runs them: every options menu entry pressed left and right, two entries cha
 (`tests/menu_check`); whole games with the HQ music on, for each disc in `music/`, and a game lost to its continue
 (`tests/hq_music_check`); replays recorded and played back (`tests/replay_check`); the slowdown, frame by frame,
 against its last run (`tests/slowdown_check`); and each kept run's inputs (`build/bin/*.inp`) played to where they
-ended last time. A PASS, FAIL or SKIP line a check at the end; logs in `tests/bin/soak/logs`.
+ended last time. A PASS, FAIL or SKIP line a check at the end; logs in `tests/bin/soak/logs`. All its commands and
+options, and how to read what it found: `tests/SOAK.md`.
 
 ```sh
 QUICK=1 sh tests/soak.sh              # a few minutes: before a commit

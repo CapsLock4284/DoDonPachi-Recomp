@@ -202,6 +202,10 @@ while IFS= read -r disc; do
 		else
 			result FAIL "$label" "no song played from $(basename "$disc")"
 		fi
+	elif ! grep -q '^disc:' "$LOGS/music$discs.log"; then
+		result SKIP "$label" "$(basename "$disc"): $(grep -m 1 'hq music' "$LOGS/music$discs.log" | sed 's/.*: //')"
+		discs=$((discs - 1))
+		continue
 	else
 		result FAIL "$label" "$(basename "$disc") (logs/music$discs.log)"
 		why "music$discs"

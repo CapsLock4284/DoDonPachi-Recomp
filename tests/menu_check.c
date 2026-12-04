@@ -112,7 +112,7 @@ static entry *entry_named(const char *title)
 			return &entries[index];
 	if (entry_count == ENTRIES_MOST)
 		return NULL;
-	snprintf(entries[entry_count].title, sizeof(entries[0].title), "%s", title);
+	snprintf(entries[entry_count].title, sizeof(entries[0].title), "%.47s", title);
 	return &entries[entry_count++];
 }
 
