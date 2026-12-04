@@ -13,6 +13,11 @@ notes). The release zip carries this file as `CHANGES.txt`.
   FAIL line for each. `QUICK=1` for a few minutes. It would have found the HQ music's crash at stage 2's loop and
   the MUSIC and EFFECTS volume changing HQ MUSIC (both put back to try it: both found).
 
+### Fixed
+- **Hitches**: now and then a frame took a tenth of a second or more (seen in the FPS log's LOOK column). The
+  look-ahead picture saved and freed the game's state every frame; the SDK now keeps that memory for the next one
+  (Cave68kSDK, 04-12-2026: found and checked on ESP Ra.De. Recomp).
+
 ## v0.9.0 (2026-12-03)
 
 ### Added
