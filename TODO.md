@@ -56,6 +56,9 @@ full, so no label or value may run into another.
       loaded, the BEES kept the ones taken before the load. widgets_save / widgets_load: each slot keeps the panels'
       run (the bees by stage, the stage's measures, the chain, the graph), put back with it (the session's counts go
       on). Checked headless: 2 bees saved, 3 more taken, loaded: 2 again (5 before the fix, then 8)
+- [x] **Releases with the HQ music**: DonPachi Recomp v0.18.0 (closes #8: HQ MUSIC, EXTRACT MUSIC), DoDonPachi
+      Recomp v0.9.0 (closes #9; HQ MUSIC, the save states of #7, the bees of #8 and #9, the tablet of #6),
+      03-12-2026. Tried by the owner first: DoDonPachi through all its stages with the HQ music, no crash
 - [ ] The same save states in DonPachi Recomp and ESP Ra.De. Recomp, once tried in DoDonPachi (their panels' own account kept with each state too, as #9)
 - [ ] **Hands-off testing** (the owner, 02-12-2026; found by two bugs that night: DoDonPachi's HQ music crashed at the
       stage 2 song's first loop, and its MUSIC and EFFECTS volume changed HQ MUSIC instead): `tests/soak.sh`, one

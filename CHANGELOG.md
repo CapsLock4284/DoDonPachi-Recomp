@@ -6,6 +6,10 @@ notes). The release zip carries this file as `CHANGES.txt`.
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.9.0 (2026-12-03)
+
 ### Added
 - **HQ MUSIC: the Saturn's or PlayStation's soundtrack** (as DonPachi Recomp's, its issue #8): SETTINGS > SOUND >
   HQ MUSIC plays the home versions' CD music in place of the arcade's, in stereo, from your own disc in the `music`
@@ -13,9 +17,10 @@ notes). The release zip carries this file as `CHANGES.txt`.
   tracks as WAV or FLAC files named by their number. Each arcade song was matched to its CD track: the stages, the
   bosses (Hibachi's too), between the loops, 2-7, the ending (the Saturn's credits track after it, then the
   arcade's ending song again if the credits go on longer), the ship select, and the continue and name entry; the
-  discs' long tracks loop the song sample for sample, so their loops join exactly. The Saturn plays its stage clear from the game's data, not a CD track, so with its disc the
-  arcade's is heard there. The game itself is the same (its timing and slowdown too). Off by default; `hq_music`
-  and `hq_music_path` in `ddonpach.ini`, at the MUSIC volume.
+  discs' long tracks loop the song sample for sample, so their loops join exactly. The Saturn plays its stage clear
+  from the game's data, not a CD track, so with its disc the arcade's is heard there. The game itself is the same
+  (its timing and slowdown too). Off by default; `hq_music` and `hq_music_path` in `ddonpach.ini`, at the MUSIC
+  volume.
 - **EXTRACT MUSIC**: SETTINGS > SOUND > EXTRACT MUSIC copies your disc's music into the `music` folder as FLAC
   files: drop its `.cue`, `.chd` or `.zip` on the game window. Lossless, about 60% of the disc's audio, while the
   game goes on; HQ MUSIC then plays them, the disc not needed.
@@ -35,8 +40,8 @@ notes). The release zip carries this file as `CHANGES.txt`.
 - **The bees on the side panels when a save state is loaded** (GitHub issue #9): the panels kept the bees taken
   just before the load. Each save state now keeps the panels' own account of the game with it (the bees taken in
   each stage, the stage's measures, the chain, the score graph), and loading it puts that back too.
-- **A drawing tablet no longer moves the menus by itself** (DoDonPachi Recomp issue #6: a Wacom Bamboo Pad on Linux,
-  seen as a joystick): devices named as a tablet, pen or touchpad (Wacom, Huion, XP-Pen and the like) are left alone,
+- **A drawing tablet no longer moves the menus by itself** (GitHub issue #6: a Wacom Bamboo Pad on Linux, seen as
+  a joystick): devices named as a tablet, pen or touchpad (Wacom, Huion, XP-Pen and the like) are left alone,
   and on any joystick without a known layout an axis resting at one end isn't read as held.
 - **The bombs on the side panels as a continue runs out**: for its last few frames they read nonsense (127/136, the
   game clearing them); they show - there now.
