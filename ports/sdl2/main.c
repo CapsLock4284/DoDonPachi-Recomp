@@ -1341,6 +1341,7 @@ static struct
 	bool named;                     /* the player's own name (kept when the slot is saved over), not the one made */
 	bool training;                  /* saved in a training game */
 	kept_place *place;          /* (its place) */
+	widgets_saved *panels;          /* the side panels' account of the game as it was saved (issue #9) */
 	char detail[4][32];             /* what it holds, for the menu: the ship, the stage, the score, when */
 } slots[STATE_SLOTS];
 static int state_slot;             /* the slot save and load use */
@@ -1351,6 +1352,7 @@ static void slot_clear(int slot)
 {
 	program_state_free(slots[slot].state);
 	place_let_go(slots[slot].place);
+	widgets_saved_free(slots[slot].panels);
 	memset(&slots[slot], 0, sizeof(slots[slot]));
 }
 
@@ -1429,6 +1431,7 @@ static void state_action(bool save)
 		slots[state_slot].state = state;
 		slots[state_slot].training = training_on;
 		slots[state_slot].place = training_on ? place_kept(training_now) : NULL;
+		slots[state_slot].panels = widgets_save();
 		slot_describe(state_slot);
 		if (named)
 		{
@@ -1447,6 +1450,7 @@ static void state_action(bool save)
 		return;
 	}
 	program_state_load(slots[state_slot].state);
+	widgets_load(slots[state_slot].panels);    /* (the panels' bees and the rest as they were saved: issue #9) */
 	hiscore_state_loaded();    /* (the file's table back: no high score from this game) */
 	crash_log_not_replayable("a save state was put back");
 	state_loaded = true;

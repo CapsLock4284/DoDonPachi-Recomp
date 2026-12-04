@@ -52,7 +52,11 @@ full, so no label or value may run into another.
       letter by letter (up / down, the font's characters), 20 at most, kept when saved over; a training game's
       options have SAVE / LOAD STATE and STATE SLOT, a state saved in training loading as a training game with its
       own place (refcounted kept_place). The menu's pages checked headless (pictures). To try in the game
-- [ ] The same save states in DonPachi Recomp and ESP Ra.De. Recomp, once tried in DoDonPachi
+- [x] **The panels' bees put back with a save state** (DoDonPachi Recomp #9, domainfilterdd, 03-12-2026): a state
+      loaded, the BEES kept the ones taken before the load. widgets_save / widgets_load: each slot keeps the panels'
+      run (the bees by stage, the stage's measures, the chain, the graph), put back with it (the session's counts go
+      on). Checked headless: 2 bees saved, 3 more taken, loaded: 2 again (5 before the fix, then 8)
+- [ ] The same save states in DonPachi Recomp and ESP Ra.De. Recomp, once tried in DoDonPachi (their panels' own account kept with each state too, as #9)
 - [ ] **Hands-off testing** (the owner, 02-12-2026; found by two bugs that night: DoDonPachi's HQ music crashed at the
       stage 2 song's first loop, and its MUSIC and EFFECTS volume changed HQ MUSIC instead): `tests/soak.sh`, one
       script run in WSL before a commit or overnight, PASS or FAIL a line at its end. (1) The tools built with

@@ -31,7 +31,11 @@ notes). The release zip carries this file as `CHANGES.txt`.
 ### Fixed
 - **The bees on the side panels when training is retried** (GitHub issue #8): RETRY TRAINING, and RETRY ON MISS,
   put the stage back as it was, its bees too, but the panels went on counting the bees taken before the retry. They
-  begin again from the place now, as the first time (the session's games and credits not counting a retry).- **A drawing tablet no longer moves the menus by itself** (DoDonPachi Recomp issue #6: a Wacom Bamboo Pad on Linux,
+  begin again from the place now, as the first time (the session's games and credits not counting a retry).
+- **The bees on the side panels when a save state is loaded** (GitHub issue #9): the panels kept the bees taken
+  just before the load. Each save state now keeps the panels' own account of the game with it (the bees taken in
+  each stage, the stage's measures, the chain, the score graph), and loading it puts that back too.
+- **A drawing tablet no longer moves the menus by itself** (DoDonPachi Recomp issue #6: a Wacom Bamboo Pad on Linux,
   seen as a joystick): devices named as a tablet, pen or touchpad (Wacom, Huion, XP-Pen and the like) are left alone,
   and on any joystick without a known layout an axis resting at one end isn't read as held.
 - **The bombs on the side panels as a continue runs out**: for its last few frames they read nonsense (127/136, the

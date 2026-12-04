@@ -57,6 +57,14 @@ void widgets_game_begun(void);
 /* Training's place put back (RETRY TRAINING, or a miss with RETRY ON MISS): the run's panels begin again from it */
 void widgets_retried(void);
 
+/* The panels' own account of the game where it is now (the bees taken in each stage, the stage's measures, the chain,
+   the score graph), kept with a save state and put back when it is loaded (DoDonPachi Recomp issue #9: the bees
+   stayed as they were before the load); the session's counts go on as they are. NULL: no memory */
+typedef struct widgets_saved widgets_saved;
+widgets_saved *widgets_save(void);
+void widgets_load(const widgets_saved *saved);
+void widgets_saved_free(widgets_saved *saved);
+
 /* An achievement earned (achievements.h): "ACHIEVEMENT UNLOCKED" and its name over the right panel's top (never over
    the game) for 4 seconds; busy while one is shown, so the next waits ('more': waiting after it, "+2 MORE") */
 void widgets_toast(const char *name, int more);

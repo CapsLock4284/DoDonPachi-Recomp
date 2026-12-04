@@ -23,6 +23,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define BACKGROUND  0x0A0A14u
@@ -379,6 +380,53 @@ void widgets_retried(void)
 	   before the retry stayed on the panel) */
 	if (was_in_game)
 		run_fresh();
+}
+
+struct widgets_saved
+{
+	unsigned char run[sizeof(run)], chain[sizeof(chain)];
+	unsigned stage_frames, stage_lagged, game_frames, game_lagged;
+	bool attract_seen, was_in_game;
+};
+
+widgets_saved *widgets_save(void)
+{
+	widgets_saved *const saved = malloc(sizeof(*saved));
+
+	if (saved)
+	{
+		memcpy(saved->run, &run, sizeof(run));
+		memcpy(saved->chain, &chain, sizeof(chain));
+		saved->stage_frames = speed.stage_frames;
+		saved->stage_lagged = speed.stage_lagged;
+		saved->game_frames = speed.game_frames;
+		saved->game_lagged = speed.game_lagged;
+		saved->attract_seen = attract_seen;
+		saved->was_in_game = was_in_game;
+	}
+	return saved;
+}
+
+void widgets_load(const widgets_saved *saved)
+{
+	if (!saved)
+	{
+		widgets_retried();    /* (none kept: the panels from where the game is now) */
+		return;
+	}
+	memcpy(&run, saved->run, sizeof(run));
+	memcpy(&chain, saved->chain, sizeof(chain));
+	speed.stage_frames = saved->stage_frames;
+	speed.stage_lagged = saved->stage_lagged;
+	speed.game_frames = saved->game_frames;
+	speed.game_lagged = saved->game_lagged;
+	attract_seen = saved->attract_seen;
+	was_in_game = saved->was_in_game;    /* (a game saved in: not begun again, nor counted again) */
+}
+
+void widgets_saved_free(widgets_saved *saved)
+{
+	free(saved);
 }
 
 static void graph_point(uint32_t score)
