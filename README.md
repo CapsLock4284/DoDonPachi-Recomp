@@ -27,13 +27,16 @@ You need your own ROM set: MAME's `ddonpach` (International, Master Ver. 97/02/0
 ## Download and play
 
 1. Get the latest release from [**Releases**](https://github.com/CapsLock4284/DoDonPachi-Recomp/releases/latest):
-   `DoDonPachi-x.y.z-win64.zip` for Windows, `DoDonPachi-x.y.z-linux-x64.tar.gz` for Linux and `DoDonPachi-x.y.z-macos-arm64.zip` for Mac.
+   `DoDonPachi-x.y.z-win64.zip` for Windows, `DoDonPachi-x.y.z-linux-x64.tar.gz` for Linux. There is no Mac download:
+   on a Mac with Apple Silicon, build the app yourself (see [macOS](#macos-apple-silicon) under Building).
 2. **Windows:** unzip it somewhere you can write to (not inside *Program Files*) and run `ddonpach.exe`.
    Windows may show *"Windows protected your PC"* because the program isn't signed: click **More info → Run anyway**.<br>
    **Linux:** unpack it (`tar xzf DoDonPachi-x.y.z-linux-x64.tar.gz`) and run `./ddonpach`. It uses the system's SDL2
    (`sudo apt install libsdl2-2.0-0` on Debian/Ubuntu, `libsdl2-compat` on Ubuntu 25.10 and later, `dnf install SDL2`
    on Fedora, `pacman -S sdl2` on Arch, if it isn't there already).<br>
-   **Mac**: unzip it (`DoDonPachi-x.y.z-macos-arm64.zip`). Drag DoDonPachi to the Applications folder. The app has no developer signature and will show a warning on first launch. To open it, try launching it, then go to **System Settings → Privacy & Security** and click **Open Anyway**. You only need to do this once.
+   **Mac** (built yourself): drag DoDonPachi.app to the Applications folder. The app has no developer signature and
+   will show a warning on first launch. To open it, try launching it, then go to **System Settings → Privacy &
+   Security** and click **Open Anyway**. You only need to do this once.
 3. On the first run a window asks for the ROM set: drag `ddonpach.zip` onto it. The game extracts what it needs once
    (`ddonpach.dat`, beside the program); after that the .zip isn't needed. From then on the game offers each new
    version itself (UPDATE TO V... on the main menu).
