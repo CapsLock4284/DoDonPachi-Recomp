@@ -6,6 +6,10 @@ notes). The release zip carries this file as `CHANGES.txt`.
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.9.1 (2026-12-04)
+
 ### Added
 - **Hands-off testing** (for the project, not the game): `tests/soak.sh` builds the test tools with AddressSanitizer
   and UBSan and runs the options menu (each entry changing its own setting only), whole games with the HQ music on
