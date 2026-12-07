@@ -59,6 +59,15 @@ full, so no label or value may run into another.
 - [x] **Releases with the HQ music**: DonPachi Recomp v0.18.0 (closes #8: HQ MUSIC, EXTRACT MUSIC), DoDonPachi
       Recomp v0.9.0 (closes #9; HQ MUSIC, the save states of #7, the bees of #8 and #9, the tablet of #6),
       03-12-2026. Tried by the owner first: DoDonPachi through all its stages with the HQ music, no crash
+- [x] **HQ MUSIC: a moment of the arcade's song first** (DonPachi Recomp #8, BPzeBanshee, 06-12-2026; LumenCrest
+      there, 07-12-2026, heard it in DoDonPachi's sound test too): a track read whole as its song starts, the
+      arcade's music heard meanwhile. 07-12-2026, as DonPachi Recomp's: the next song's track read ahead
+      (hq_songs.c read_ahead: the ship select's stage 1, a stage's boss, the boss's and stage clear's next stage,
+      between the loops' stage 1, the continue's stage again; the ship select's at the disc's opening; the ending's
+      credits as before), on the loader's own slot behind a song waited for (Cave68kSDK hq_music.c, from DonPachi
+      Recomp), and the arcade's music quiet while a song's track is still read (main.c: hq_music_reading). The
+      Saturn's .chd at the arcade's speed: the ship select, stage 1 and its boss from the disc at their first frame
+      (before: 9, 34 and 32 frames of the arcade's)
 - [x] **The same save states in DonPachi Recomp and ESP Ra.De. Recomp** (03-12-2026): 100 named slots, the list
       (left / right 15), SAVE HERE / LOAD / RENAME / DELETE, in each. DonPachi's in training too, with its panels'
       run kept with each state (it already was); its training's place no longer taken into the chosen slot (a

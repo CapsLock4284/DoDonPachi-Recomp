@@ -6,7 +6,13 @@ notes). The release zip carries this file as `CHANGES.txt`.
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+- **HQ MUSIC: a moment of the arcade's song first** (as DonPachi Recomp's issue #8; LumenCrest heard it here too):
+  each song played the arcade's music for a moment, up to a few seconds from a .zip on a slower computer, while its
+  track was read. The song likely to come next is now read ahead (stage 1 during the ship select, the boss during a
+  stage, the next stage during the boss), so the disc's song starts at once; and when one still has to be read (the
+  sound test's, a song after a continue), the arcade's music stays quiet for that moment instead. With the Saturn
+  disc, at the arcade's speed: the ship select, stage 1 and its boss from the disc on their first frame.
 
 ## v0.9.1 (2026-12-04)
 
