@@ -7,6 +7,12 @@ notes). The release zip carries this file as `CHANGES.txt`.
 ## Unreleased
 
 ### Fixed
+- **A replay looked frozen as it started** (issue #11, LumenCrest): a replay holds every input since the game was
+  switched on, so before its own game begins, the session's earlier games are played through again unseen. That
+  happened all at once, the window not answering meanwhile: after an hour of play, half a minute or more (longer on a
+  Steam Deck), which looked like a lock-up. Now it runs a slice at a time with LOADING THE REPLAY and how far it has
+  got, the window alive (Esc opens the menu, STOP REPLAY stops it). About 7,900 frames a second here: a replay of a
+  session's 6th game loads in about 5 seconds.
 - **HQ MUSIC: a moment of the arcade's song first** (as DonPachi Recomp's issue #8; LumenCrest heard it here too):
   each song played the arcade's music for a moment, up to a few seconds from a .zip on a slower computer, while its
   track was read. The song likely to come next is now read ahead (stage 1 during the ship select, the boss during a

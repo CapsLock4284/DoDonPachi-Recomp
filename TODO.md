@@ -59,6 +59,25 @@ full, so no label or value may run into another.
 - [x] **Releases with the HQ music**: DonPachi Recomp v0.18.0 (closes #8: HQ MUSIC, EXTRACT MUSIC), DoDonPachi
       Recomp v0.9.0 (closes #9; HQ MUSIC, the save states of #7, the bees of #8 and #9, the tablet of #6),
       03-12-2026. Tried by the owner first: DoDonPachi through all its stages with the HQ music, no crash
+- [x] **A replay "freezing" the game** (#11, LumenCrest, 07-12-2026: a short Japanese replay, on a Steam Deck, locked
+      up before it got past WATCH / DELETE). Not the Japanese version's (six of its games recorded and played back
+      headless, a copy of tests/replay_check with its version 1: all in step, the same at their ends): a replay's
+      inputs run from the board's reset, so its game begins after the session's earlier games (the 6th's at frame
+      33,064), and menu_play_replay ran those frames in one go, the window not answering. 07-12-2026: run a slice of
+      14 ms a frame of the window's from the main loop (replay_catch_up), LOADING THE REPLAY nn% over a black
+      picture; the menu and STOP REPLAY as ever. 7,900 frames a second here (with the panels' bookkeeping). The owner
+      had noticed replays slow to load too. Replays begun at their own game: the next item
+- [ ] **Replays from their own game, not the board's switch-on** (the owner, 07-12-2026: "maybe start a new replay
+      once you press the Start button"; to do after the players' issues open now): a replay holds every input since
+      the board's reset, so it plays the session's earlier games again before its own (#11's long load). A replay
+      needs the exact board at its start and a save state can't be carried to another run, so: each new game after
+      the first gets its own switch-on. As a game is started (a coin or Start after a game over), the board reset
+      quietly and the short way from the reset to the ship select (the boot, the warning, a coin and Start, about
+      2,600 frames) run unseen in a third of a second; the recording begins at that reset. Every replay short and
+      quick to load; the arcade's high score table put back after the reset as now. To decide with the owner first:
+      the board reset under the ship select, or the next game following the attract mode as a real cabinet's.
+      Old replays still played (the long way). DoDonPachi Recomp and ESP Ra.De. Recomp (the same replay.c);
+      DonPachi Recomp's replays checked to see if it needs it
 - [x] **HQ MUSIC: a moment of the arcade's song first** (DonPachi Recomp #8, BPzeBanshee, 06-12-2026; LumenCrest
       there, 07-12-2026, heard it in DoDonPachi's sound test too): a track read whole as its song starts, the
       arcade's music heard meanwhile. 07-12-2026, as DonPachi Recomp's: the next song's track read ahead

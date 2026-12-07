@@ -1590,8 +1590,8 @@ const uint32_t *menu_with_notice(const uint32_t *picture)
 	static uint32_t out[PICTURE_W * PICTURE_H];
 	const int width = (int)strlen(notice), column = (COLUMNS - width) / 2, row = 5;
 
-	if (notice_frames <= 0)
-		return picture;
+	if (notice_frames <= 0 || !notice[0])
+		return picture;    /* (none, or taken away: menu_notice("")) */
 	notice_frames--;
 	memcpy(out, picture, sizeof(out));
 	/* a dark band under it */

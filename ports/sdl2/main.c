@@ -1724,8 +1724,54 @@ static void menu_keep_replay(bool keep)
 		menu_notice(name ? "REPLAY SAVED" : "THE REPLAY COULD NOT BE SAVED");
 }
 
+/* A replay's frames before its game (every one since the board's reset: the session's earlier games too, maybe
+   hundreds of thousands): run unseen as fast as they go, a slice each frame of the window's with LOADING THE REPLAY
+   and how far, so the window stays alive (issue #11: on a Steam Deck the whole lot at once looked like a lock-up) */
+#define CATCH_UP_SLICE_MS  14u
+static bool replay_catching_up;
+static uint32_t replay_game_begins;
+
+/* a slice of them; true when they are done (or the replay has ended) */
+static bool replay_catch_up(void)
+{
+	const Uint64 began = SDL_GetPerformanceCounter(),
+		budget = SDL_GetPerformanceFrequency() * CATCH_UP_SLICE_MS / 1000u;
+	unsigned count = 0;
+
+	while (replay_position() < replay_game_begins)
+	{
+		if (!replay_next(&cave_board.in0, &cave_board.in1))
+			break;
+		crash_log_frame();
+		program_run_frame();
+		cave_sound_drop();
+		widgets_frame(false);
+		hiscore_frame(replay_has_table, false);
+		replay_after_playback_frame();
+		reset_asked = false;
+		if (++count % 32u == 0u && SDL_GetPerformanceCounter() - began > budget)
+			break;
+	}
+	if (replay_position() < replay_game_begins && replay_position() < replay_length())
+	{
+		char text[48];
+
+		snprintf(text, sizeof(text), "LOADING THE REPLAY  %u%%",
+			(unsigned)((uint64_t)replay_position() * 100u / replay_game_begins));
+		menu_notice(text);
+		return false;
+	}
+	video_latch_sprites();
+	draw_picture();
+	menu_notice("");    /* (the notice gone with its game's first picture) */
+	if (audio)
+		audio_restart();
+	return true;
+}
+
 /* A replay played: the board reset to its start (its EEPROM, slowdown and high score table; the player's own kept to
-   put back), the frames before its game run at once, unseen; then it plays, a frame at a time */
+   put back), the frames before its game run unseen (replay_catch_up, from the main loop); then it plays, a frame at
+   a time */
 static bool menu_play_replay(const char *file)
 {
 	replay_start start;
@@ -1755,22 +1801,12 @@ static bool menu_play_replay(const char *file)
 	crash_log_reset(start.slowdown, rom_set.version, start.has_table ? start.table : NULL);
 	replay_reset();
 	game_watch_reset();
-	while (replay_position() < start.game_begins && replay_next(&cave_board.in0, &cave_board.in1))
-	{
-		crash_log_frame();
-		program_run_frame();
-		cave_sound_drop();
-		widgets_frame(false);
-		hiscore_frame(replay_has_table, false);
-		replay_after_playback_frame();
-		reset_asked = false;
-	}
 	(void)in0;
 	(void)in1;
-	video_latch_sprites();
-	draw_picture();
-	if (audio)
-		audio_restart();
+	replay_game_begins = start.game_begins;
+	replay_catching_up = true;
+	memset(picture, 0, sizeof(picture));    /* (black behind LOADING THE REPLAY, not the last game's picture) */
+	replay_catch_up();
 	return true;
 }
 
@@ -2382,6 +2418,14 @@ int main(int argc, char **argv)
 			audio_menu_frame();
 			menu_draw(picture, menu_picture);
 			show_picture(menu_picture);
+			goto pace;
+		}
+		if (replay_catching_up)
+		{
+			/* (a replay's frames before its game: a slice of them, the window alive meanwhile) */
+			if (!replay_playing() || replay_catch_up())
+				replay_catching_up = false;
+			show_picture(menu_with_notice(picture));
 			goto pace;
 		}
 		if (program_slowdown() != options.slowdown && !replay_playing())

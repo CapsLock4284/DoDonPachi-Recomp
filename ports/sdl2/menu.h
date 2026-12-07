@@ -93,7 +93,7 @@ void menu_tick(void);
 /* The picture to show: the game's picture (240 x 320, as the cabinet shows it) dimmed, the menu over it */
 void menu_draw(const uint32_t *game, uint32_t *out);
 
-/* A line of text over the game for a moment ("STATE SAVED"), in the game's font */
+/* A line of text over the game for a moment ("STATE SAVED"), in the game's font ("": the one up taken away) */
 void menu_notice(const char *text);
 
 /* The picture with the notice over it while there is one (else the picture itself): once a frame shown */
