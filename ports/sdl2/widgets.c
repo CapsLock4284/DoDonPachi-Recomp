@@ -286,6 +286,7 @@ static bool was_in_game;
 static struct
 {
 	unsigned hits, shot, laser, bomb;
+	unsigned timer;                 /* the chain's timer as last seen: 0, the chain over (its hits left in memory) */
 	uint32_t last_score, last_gain;
 	unsigned last_gain_hits;
 	bool gained;
@@ -297,8 +298,9 @@ static void chain_frame(int player, uint32_t score)
 
 	if (player != 0)
 		return;
-	if (hits < chain.hits || hits == 0u)
-		chain.shot = chain.laser = chain.bomb = 0;    /* (a new chain) */
+	if (hits < chain.hits || hits == 0u || (hits > chain.hits && chain.timer == 0u))
+		chain.shot = chain.laser = chain.bomb = 0;    /* (a new chain: fewer hits, or more after the last one ended) */
+	chain.timer = word(CHAIN_TIMER);
 	if (hits > chain.hits)
 	{
 		const unsigned more = hits - chain.hits;

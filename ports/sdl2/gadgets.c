@@ -526,9 +526,11 @@ static void draw_chain(gcanvas *c, const widgets_view *v, float x, float y, floa
 		on ? PINK : DIM, GC_LEFT);
 	bar(c, b.x, b.y + 17.0f, b.w, 3.4f, on ? (float)v->chain_timer / 56.0f : 0.0f, colours, at, 2);
 	{
-		/* this chain's hits: by the shot, the laser, bombs */
+		/* this chain's hits: by the shot, the laser, bombs (as the number over them: the laser's count all the laser's,
+		   none once the chain is over; issue #10) */
 		static const char *const names[3] = { "SHOT", "LASER", "BOMB" };
-		const unsigned counts[3] = { v->shot_hits, v->laser_hits, v->bomb_hits };
+		const unsigned counts[3] = { chain_live ? v->shot_hits : 0u,
+			chain_live ? v->laser_hits : laser_count ? v->laser_count : 0u, chain_live ? v->bomb_hits : 0u };
 		const float gap = 1.6f, cell = (b.w - 2.0f * gap) / 3.0f, top = b.y + 22.8f;
 
 		for (int at_cell = 0; at_cell < 3; at_cell++)

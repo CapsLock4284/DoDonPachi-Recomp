@@ -1738,6 +1738,8 @@ static bool replay_catch_up(void)
 		budget = SDL_GetPerformanceFrequency() * CATCH_UP_SLICE_MS / 1000u;
 	unsigned count = 0;
 
+	picture_wanted = false;    /* (unseen: no picture drawn at their VBLANKs, the most of a frame's work; drawn, they
+	                              showed the stage without its sprites over LOADING THE REPLAY) */
 	while (replay_position() < replay_game_begins)
 	{
 		if (!replay_next(&cave_board.in0, &cave_board.in1))

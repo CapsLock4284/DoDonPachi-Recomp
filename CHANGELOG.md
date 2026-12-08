@@ -15,12 +15,15 @@ notes). The release zip carries this file as `CHANGES.txt`.
 - **The chain on a boss** (issue #10): on a boss the game counts the laser's hits on it in a counter of its own,
   shown by the boss ("21 HIT"), while the chain from before the boss stays in its memory, ended. The CHAIN gadget
   now shows the counter the game shows: the chain while it is going, the laser's count (with LASER) when it isn't,
-  and 0 once both are over. Checked against the owner's replays through their bosses.
+  and 0 once both are over. Checked against the owner's replays through their bosses. Its SHOT, LASER and BOMB
+  cells follow that number too: this chain's split while it goes (a hit after the last chain ended starts a new
+  split), all of the laser's count under LASER on a boss, and 0 once it is over.
 - **A replay looked frozen as it started** (issue #11, LumenCrest): a replay holds every input since the game was
   switched on, so before its own game begins, the session's earlier games are played through again unseen. That
   happened all at once, the window not answering meanwhile: after an hour of play, half a minute or more (longer on a
   Steam Deck), which looked like a lock-up. Now it runs a slice at a time with LOADING THE REPLAY and how far it has
-  got, the window alive (Esc opens the menu, STOP REPLAY stops it). About 7,900 frames a second here: a replay of a
+  got, the window alive (Esc opens the menu, STOP REPLAY stops it), over a black screen: those frames aren't drawn,
+  which also makes them quicker to run. About 7,900 frames a second here: a replay of a
   session's 6th game loads in about 5 seconds.
 - **HQ MUSIC: a moment of the arcade's song first** (as DonPachi Recomp's issue #8; LumenCrest heard it here too):
   each song played the arcade's music for a moment, up to a few seconds from a .zip on a slower computer, while its

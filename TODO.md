@@ -74,14 +74,20 @@ full, so no label or value may run into another.
       timer $1017D0 at 0, the game showing only the laser's count. The gadget now shows the chain only while its
       timer runs, else the laser's count, else 0: played headless through the owner's replays' bosses
       (2026-12-07_193438, Japanese; 2026-11-26_132915), the gadget's number against the game's at every 90-120
-      frames: the same each time
+      frames: the same each time. (4) The owner: the SHOT / LASER / BOMB cells "do not work": they counted (the
+      owner's 26-11 replay: 964, 612, 102) but didn't follow the number over them (the ended chain's split kept, the
+      boss's laser count not in them, a new chain above the old one's ended count taken as the same). Now: a rise
+      after the chain's timer was 0 begins a new split; the cells show the chain's while it is live, the laser's
+      count under LASER, else 0
 - [x] **A replay "freezing" the game** (#11, LumenCrest, 07-12-2026: a short Japanese replay, on a Steam Deck, locked
       up before it got past WATCH / DELETE). Not the Japanese version's (six of its games recorded and played back
       headless, a copy of tests/replay_check with its version 1: all in step, the same at their ends): a replay's
       inputs run from the board's reset, so its game begins after the session's earlier games (the 6th's at frame
       33,064), and menu_play_replay ran those frames in one go, the window not answering. 07-12-2026: run a slice of
       14 ms a frame of the window's from the main loop (replay_catch_up), LOADING THE REPLAY nn% over a black
-      picture; the menu and STOP REPLAY as ever. 7,900 frames a second here (with the panels' bookkeeping). The owner
+      picture; the menu and STOP REPLAY as ever. The owner, 07-12-2026: the stage showed behind it without its
+      sprites: picture_wanted (at_screen_vblank's draw) left on from before; now off for the catch-up, those frames
+      not drawn. 7,900 frames a second here (with the panels' bookkeeping). The owner
       had noticed replays slow to load too. Replays begun at their own game: the next item
 - [ ] **Replays from their own game, not the board's switch-on** (the owner, 07-12-2026: "maybe start a new replay
       once you press the Start button"; to do after the players' issues open now): a replay holds every input since
