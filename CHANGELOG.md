@@ -13,8 +13,9 @@ notes). The release zip carries this file as `CHANGES.txt`.
   ddonpach.stats as it is next read), the second loop's HITS line (it showed 624 where the game needs 270), and the
   100, 500 and 1000 hit achievements (they could be earned at 64, 256 and 512 hits; ones already earned are kept).
 - **The chain on a boss** (issue #10): on a boss the game counts the laser's hits on it in a counter of its own,
-  shown by the boss ("21 HIT"), the HUD's chain staying at 0. The CHAIN gadget now shows that count with LASER
-  while the chain is at 0, as the game does.
+  shown by the boss ("21 HIT"), while the chain from before the boss stays in its memory, ended. The CHAIN gadget
+  now shows the counter the game shows: the chain while it is going, the laser's count (with LASER) when it isn't,
+  and 0 once both are over. Checked against the owner's replays through their bosses.
 - **A replay looked frozen as it started** (issue #11, LumenCrest): a replay holds every input since the game was
   switched on, so before its own game begins, the session's earlier games are played through again unseen. That
   happened all at once, the window not answering meanwhile: after an hour of play, half a minute or more (longer on a

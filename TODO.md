@@ -69,7 +69,12 @@ full, so no label or value may run into another.
       $FFFF none; 9-25 matched to the pictures at 14 frames of a lasered 1-1 boss); in stages it runs beside the
       chain (both non-zero in 1,387 of 30,000 frames of a lasering run). The CHAIN gadget shows it, noted LASER,
       while the chain is 0. Checked with tests/panels_shot (GADGETS=2): 17 HIT, BEST 24 against the HUD's chain 17
-      and MAX 24; the boss's 9, 12, 17, 21, 24 as the game's own
+      and MAX 24; the boss's 9, 12, 17, 21, 24 as the game's own. (3) The owner (07-12-2026): "combos during bosses
+      still do not work": in the owner's replays the chain from before the boss stays in $1017EA (21, 34, 14), its
+      timer $1017D0 at 0, the game showing only the laser's count. The gadget now shows the chain only while its
+      timer runs, else the laser's count, else 0: played headless through the owner's replays' bosses
+      (2026-12-07_193438, Japanese; 2026-11-26_132915), the gadget's number against the game's at every 90-120
+      frames: the same each time
 - [x] **A replay "freezing" the game** (#11, LumenCrest, 07-12-2026: a short Japanese replay, on a Steam Deck, locked
       up before it got past WATCH / DELETE). Not the Japanese version's (six of its games recorded and played back
       headless, a copy of tests/replay_check with its version 1: all in step, the same at their ends): a replay's
