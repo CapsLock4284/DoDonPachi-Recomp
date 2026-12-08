@@ -275,9 +275,10 @@ static bool was_in_game;
 
 /* ---- the chain: its hits by what made them, and the last points scored (the gadget panels') ---- */
 
-#define CHAIN_HITS    0x1017EAu   /* player 1's hits (the HUD's); 0 as a chain begins again */
+#define CHAIN_HITS    0x1017EAu   /* player 1's hits (the HUD's, BCD: gm_from_bcd); 0 as a chain begins again */
 #define CHAIN_TIMER   0x1017D0u   /* the frames left to add a hit: 56 at each, 1 down a frame */
-#define BEST_HITS     0x101842u   /* the game's best (the table's MAX HIT) */
+#define BEST_HITS     0x101842u   /* the game's best (the table's MAX HIT; BCD) */
+#define LASER_HITS    0x101820u   /* the laser's hits on one enemy, shown by it ("21 HIT" on a boss; $FFFF none) */
 #define LASER_AURA    0x103BAEu   /* bit 15: player 1's laser firing (hitbox.c) */
 #define BOMB_GOING    0x10C976u   /* not 0 while a bomb goes off (found over the test players' bombs: 118-146 frames
                                      from the stock going down) */
@@ -292,7 +293,7 @@ static struct
 
 static void chain_frame(int player, uint32_t score)
 {
-	const unsigned hits = word(CHAIN_HITS);
+	const unsigned hits = gm_from_bcd(word(CHAIN_HITS));    /* (BCD: issue #10) */
 
 	if (player != 0)
 		return;
@@ -1535,8 +1536,9 @@ void widgets_view_now(widgets_view *v)
 	if (v->rank > RANK_MOST)
 		v->rank = RANK_MOST;
 	v->chain_known = player == 0;
-	v->hits = player == 0 ? word(CHAIN_HITS) : 0u;
-	v->best_hits = player == 0 ? word(BEST_HITS) : 0u;
+	v->hits = player == 0 ? gm_from_bcd(word(CHAIN_HITS)) : 0u;
+	v->best_hits = player == 0 ? gm_from_bcd(word(BEST_HITS)) : 0u;
+	v->laser_count = player == 0 && word(LASER_HITS) != 0xFFFFu ? word(LASER_HITS) : 0u;
 	v->chain_timer = player == 0 ? word(CHAIN_TIMER) : 0u;
 	v->shot_hits = chain.shot;
 	v->laser_hits = chain.laser;

@@ -508,11 +508,14 @@ static void draw_chain(gcanvas *c, const widgets_view *v, float x, float y, floa
 	body b;
 	float size, line;
 
-	snprintf(note, sizeof(note), "BEST %u", v->best_hits);
+	/* (the chain at 0 and the laser on an enemy, as on a boss: the count the game shows by it instead; issue #10) */
+	const bool laser_count = on && v->hits == 0u && v->laser_count > 0u;
+
+	snprintf(note, sizeof(note), laser_count ? "LASER" : "BEST %u", v->best_hits);
 	b = gadget(c, x, y, w, h, "CHAIN", on ? note : NULL);
 	if (chrome_pass)
 		return;
-	snprintf(number, sizeof(number), "%u", on ? v->hits : 0u);
+	snprintf(number, sizeof(number), "%u", !on ? 0u : laser_count ? v->laser_count : v->hits);
 	size = gc_fit(GC_FONT_BOLD, 15.0f, number, b.w - gc_text_width(GC_FONT_BOLD, 6.0f, "HIT") - 3.0f);
 	line = b.y + 13.0f;
 	gc_text_outlined(c, GC_FONT_BOLD, size, b.x, line, number, on ? HEADER_TEXT : DIM, on ? CYAN : WELL_EDGE, 0.45f,

@@ -33,7 +33,7 @@
 #define LOOP2_FIRST_CREDIT 0x0100u
 #define LOOP2_HIDDEN_STAGE 0x1017C4u    /* 1 from 2-6's end: 2-7 (game_00 4880) */
 
-static const unsigned loop2_hits_needed[3] = { 624u, 768u, 816u };
+static const unsigned loop2_hits_needed[3] = { 270u, 300u, 330u };    /* (the program's $270, $300, $330: BCD) */
 
 typedef enum
 {
@@ -59,7 +59,7 @@ static inline loop2_status loop2_now(int player)
 	const unsigned ship = gm_word(gm_record(player) + 0x1Cu);
 
 	s.misses = gm_word(0x101948u + step);
-	s.hits = gm_word(0x101842u + step);
+	s.hits = gm_bcd_word(0x101842u + step);    /* (BCD: issue #10) */
 	s.hits_needed = loop2_hits_needed[ship < 3u ? ship : 0u];
 	s.score = (uint32_t)gm_word(0x10161Eu + 2u * step) << 16 | gm_word(0x10161Eu + 2u * step + 2u);
 	s.bee_stages = gm_word(0x1017C2u);

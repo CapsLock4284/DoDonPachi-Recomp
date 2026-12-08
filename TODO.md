@@ -59,6 +59,17 @@ full, so no label or value may run into another.
 - [x] **Releases with the HQ music**: DonPachi Recomp v0.18.0 (closes #8: HQ MUSIC, EXTRACT MUSIC), DoDonPachi
       Recomp v0.9.0 (closes #9; HQ MUSIC, the save states of #7, the bees of #8 and #9, the tablet of #6),
       03-12-2026. Tried by the owner first: DoDonPachi through all its stages with the HQ music, no crash
+- [x] **The chain's hits on the gadget panels wrong** (#10, LumenCrest, 07-12-2026: "regularly go higher than the
+      game window", "don't even do anything during bosses"). (1) $1017EA, the HUD's hits, and $101842, MAX HIT, are
+      BCD (func_0444AC adds each hit with ABCD): read as binary everywhere, the panels' CHAIN and BEST, game_watch's
+      max_hit (achievements' 100/500/1000 combos, stats' best_hit_combo) and loop2.h's hits (its needed 624/768/816
+      were the program's $270/$300/$330). Now gm_bcd_word / gm_from_bcd; ddonpach.stats without "hits_decimal = 1"
+      has its best combo turned back (exact: the old value was the BCD word); achievements earned early are kept.
+      (2) On a boss the HUD's chain is 0 and the game shows the laser's hits on it by the boss: $101820 (binary,
+      $FFFF none; 9-25 matched to the pictures at 14 frames of a lasered 1-1 boss); in stages it runs beside the
+      chain (both non-zero in 1,387 of 30,000 frames of a lasering run). The CHAIN gadget shows it, noted LASER,
+      while the chain is 0. Checked with tests/panels_shot (GADGETS=2): 17 HIT, BEST 24 against the HUD's chain 17
+      and MAX 24; the boss's 9, 12, 17, 21, 24 as the game's own
 - [x] **A replay "freezing" the game** (#11, LumenCrest, 07-12-2026: a short Japanese replay, on a Steam Deck, locked
       up before it got past WATCH / DELETE). Not the Japanese version's (six of its games recorded and played back
       headless, a copy of tests/replay_check with its version 1: all in step, the same at their ends): a replay's

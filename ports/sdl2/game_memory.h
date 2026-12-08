@@ -15,7 +15,9 @@
  *               (0-4, 4 MAX; whichever the style); +$24 the bombs (high byte) and the most it can carry (low byte, 3-6)
  *      $101754 / $101758  the ship (0-2: types A, B, C)    $101756 / $10175A  the style (0 shot, 1 laser)
  *      $10161E / $101622  the scores (BCD, without the last digit the game shows: the continues)
- *      $101842  player 1's best hit combo of the game (the table's MAX HIT)
+ *      $101842  player 1's best hit combo of the game (the table's MAX HIT; BCD, as the hits: gm_bcd_word)
+ *      $1017EA  player 1's hits, the HUD's chain (BCD: the game adds each hit with ABCD, func_0444AC)
+ *      $101820  the laser's hits on one enemy, the count shown by it ("21 HIT" on a boss; binary; $FFFF none)
  *      $103F8E  the bees taken since the stage began or the last miss (its rises are the bees taken)
  *      $101950 / $101954  the score of the player's next extend (BCD as the score; $FFFF none left): func_044BBE
  *               gives the life when the score reaches it and moves it on (6,000,000 then 20,000,000 as the screen
@@ -59,6 +61,21 @@ static inline unsigned gm_byte(uint32_t address)
 static inline unsigned gm_word(uint32_t address)
 {
 	return gm_byte(address) << 8 | gm_byte(address + 1u);
+}
+
+/* a word of BCD (the hits: $0025 is 25), as a number (issue #10: read as binary, 25 hits showed as 37) */
+static inline unsigned gm_from_bcd(unsigned bcd)
+{
+	unsigned value = 0, place = 1;
+
+	for (; bcd; bcd >>= 4, place *= 10u)
+		value += (bcd & 15u) * place;
+	return value;
+}
+
+static inline unsigned gm_bcd_word(uint32_t address)
+{
+	return gm_from_bcd(gm_word(address));
 }
 
 static inline uint32_t gm_bcd(uint32_t address)

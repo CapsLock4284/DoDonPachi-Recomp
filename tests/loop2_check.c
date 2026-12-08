@@ -113,8 +113,8 @@ int main(int argc, char **argv)
 		/* name                                   misses hits score bees credit 2P expected */
 		{ "2 misses, nothing else",                   2,   0, 0x0100, 0, -1, false, true },
 		{ "3 misses, nothing else",                   3,   0, 0x0100, 0, -1, false, false },
-		{ "3 misses, MAX HIT 623 (type A)",           3, 623, 0x0100, 0, -1, false, false },
-		{ "3 misses, MAX HIT 624 (type A)",           3, 624, 0x0100, 0, -1, false, true },
+		{ "3 misses, MAX HIT 269 (type A)",           3, 0x269, 0x0100, 0, -1, false, false },    /* (BCD, as the game) */
+		{ "3 misses, MAX HIT 270 (type A)",           3, 0x270, 0x0100, 0, -1, false, true },
 		{ "3 misses, score 49,99x,xxx",               3,   0, 0x0499, 0, -1, false, false },
 		{ "3 misses, score 50,00x,xxx",               3,   0, 0x0500, 0, -1, false, true },
 		{ "3 misses, 3 stages of all bees",           3,   0, 0x0100, 3, -1, false, false },
@@ -141,7 +141,7 @@ int main(int argc, char **argv)
 		char what[64];
 
 		snprintf(what, sizeof(what), "MAX HIT needed, ship %c: %u in the program", 'A' + i, loop2_hits_needed[i]);
-		verdict(what, mem_read16(0x40038u + 2u * (unsigned)i) == loop2_hits_needed[i]);
+		verdict(what, gm_from_bcd(mem_read16(0x40038u + 2u * (unsigned)i)) == loop2_hits_needed[i]);    /* (BCD) */
 	}
 	cave_board.in0 = cave_board.in1 = 0xFFFFu;
 	while (cave_board.frame < 400000u && !(gm_word(GM_LOOP) == 0u && gm_word(GM_STAGE) == 5u

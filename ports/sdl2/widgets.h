@@ -112,6 +112,7 @@ typedef struct
 	/* the chain (player 1's: $1017EA the hits, $1017D0 its timer, 56 down to 0; $101842 the game's best) */
 	bool chain_known;
 	unsigned hits, best_hits, chain_timer;
+	unsigned laser_count;       /* $101820: the laser's hits on one enemy, the count the game shows by it (0: none) */
 	unsigned shot_hits, laser_hits, bomb_hits;    /* this chain's hits, by what made them */
 	/* the last points scored (as the game counts them: shown with a 0 after), the hits then */
 	bool gained;

@@ -10,6 +10,7 @@
  */
 #include "stats.h"
 #include "file_save.h"
+#include "game_memory.h"
 #include "game_watch.h"
 
 #include <stdio.h>
@@ -62,6 +63,7 @@ void stats_save(void)
 	   this save each minute of play took 12-18 ms of a frame, once 120) */
 	file_text_add(&text, "; DoDonPachi's lifetime statistics (arcade games only: not training, replays, cheats or save "
 		"states)\n[stats]\n");
+	file_text_add(&text, "hits_decimal = 1\n");    /* (best_hit_combo as a number: see stats_load) */
 	for (int index = 0; index < COUNTERS; index++)
 		file_text_add(&text, "%s = %lu\n", counter_ids[index], kept.counter[index]);
 	for (int stage = 0; stage < STAGES; stage++)
@@ -77,6 +79,7 @@ void stats_load(const char *path)
 {
 	char line[256];
 	FILE *file;
+	bool hits_decimal = false;
 
 	snprintf(stats_path, sizeof(stats_path), "%s", path);
 	if (!(file = fopen(path, "r")))
@@ -102,11 +105,18 @@ void stats_load(const char *path)
 			kept.ship_frames[ship - 'a'] = c;
 		}
 		else if (sscanf(line, " %63[a-z0-9_] = %lu", id, &a) == 2)
+		{
+			hits_decimal |= !strcmp(id, "hits_decimal") && a == 1u;
 			for (int index = 0; index < COUNTERS; index++)
 				if (!strcmp(id, counter_ids[index]))
 					kept.counter[index] = a;
+		}
 	}
 	fclose(file);
+	/* (a file from before issue #10's fix: its best combo is the game's BCD read as binary, 25 hits kept as 37;
+	   turned back, exactly: each of its hexadecimal digits a decimal one) */
+	if (!hits_decimal)
+		kept.counter[R_BEST_HIT] = gm_from_bcd((unsigned)kept.counter[R_BEST_HIT]);
 }
 
 /* ---- the game, watched ---- */

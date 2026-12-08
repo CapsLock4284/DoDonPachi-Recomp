@@ -163,7 +163,7 @@ void game_watch_frame(bool counts)
 		g->ship = (int)(gm_word(GM_SHIP_1) % 3u);
 		g->laser = laser;
 		g->score = gm_bcd(GM_SCORE_1);
-		g->max_hit = gm_word(GM_MAX_HIT_1);
+		g->max_hit = gm_bcd_word(GM_MAX_HIT_1);    /* (BCD: issue #10) */
 		g->own_power = laser ? beam : shot;
 		g->other_power = laser ? shot : beam;
 		g->bombs = bombs;
