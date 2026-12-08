@@ -111,7 +111,10 @@ FEATURES
     save state
   - Replays (main menu > REPLAYS): every arcade game is recorded; when it ends
     you're asked whether to save it (in the replays folder). Watch or delete
-    them from the menu, or share the .ddreplay files
+    them from the menu, or share the .ddreplay files. A replay begins at its
+    own game: pressing Start outside a game restarts the board and goes
+    straight to the ship select (a quarter of a second), so replays are short
+    and load at once
   - Lifetime statistics (main menu > STATISTICS): games, play time, stages and
     loops cleared, deaths, bombs, bees, the best score and hit combo, per stage
     and per ship (arcade games only, as the achievements)

@@ -303,9 +303,53 @@ static uint16_t last_direction(int player, uint16_t held)
 	return held;
 }
 
+/* ---- a new game from a reset of its own (the owner, 07-12-2026: a replay begun at its game, not at the board's
+   switch-on): a Start outside a game resets the board and runs it, unseen, to the ship select (quick_start), so the
+   replay's inputs from that reset are only the short way there however long the session has been ---- */
+
+#define NO_GAME_FLAG       0x1017A5u   /* bit 7: no game (the attract mode, the ranking); clear in a game and in the
+                                          test mode (whose mode word reads as the attract's $C) */
+#define MODE_TITLE         4u          /* the title, a credit in: waiting for Start (the flag clear) */
+#define MODE_SHIP_SELECT   0xBu
+#define QUICK_START_MOST   6000u       /* frames at most from the reset to the ship select (it takes about 2,600) */
+
+static int quick_start_wanted = -1;    /* the player whose Start began a new game this frame, or -1 */
+
+static unsigned ram_word(uint32_t address)
+{
+	return *cave_work_ram_byte(address) << 8 | *cave_work_ram_byte(address + 1u);
+}
+
+/* the board's credits (cave/board.h's description: free play's), and those a game takes */
+static unsigned credits_now(void)
+{
+	return cave_board_description->credits ? ram_word(cave_board_description->credits->credits) : 0u;
+}
+
+static unsigned credits_needed(void)
+{
+	const cave_credits_desc *const c = cave_board_description->credits;
+
+	return c && (*cave_work_ram_byte(c->two_credits) >> c->two_credits_bit & 1u) ? 2u : 1u;
+}
+
+/* a Start now would begin a new game: no game going (nor the test mode), and a credit for it or free play */
+static bool quick_start_now(void)
+{
+	const unsigned mode = ram_word(0x1017A6u);
+
+	if (replay_playing() || training_on || reset_asked || program_frames_since_reset() == 0u
+			|| !cave_board_description->credits)
+		return false;
+	if (!(*cave_work_ram_byte(NO_GAME_FLAG) & 0x80u) && mode != MODE_TITLE)
+		return false;
+	return options.free_play || credits_now() >= credits_needed();
+}
+
 static void read_keys(void)
 {
 	uint16_t pressed[2];
+	static bool start_before[2];
 
 	for (int player = 0; player < 2; player++)
 	{
@@ -313,6 +357,14 @@ static void read_keys(void)
 
 		ignored[player] &= held;    /* (let go: seen again) */
 		pressed[player] = (uint16_t)(held & ~ignored[player]);
+	}
+	for (int player = 0; player < 2; player++)
+	{
+		const bool start = (pressed[player] & CAVE_START) != 0;
+
+		if (start && !start_before[player] && quick_start_wanted < 0 && quick_start_now())
+			quick_start_wanted = player;    /* (main's loop: quick_start, before this frame runs) */
+		start_before[player] = start;
 	}
 	if (service_held)
 	{
@@ -1507,6 +1559,64 @@ static void menu_reset(void)
 	menu_notice("RESET");
 }
 
+/* A new game for 'player' from a reset of its own: the board reset (as F3), then run unseen with the port's own inputs,
+   a coin (as free play's: held 6 frames, let go 6) until it has the credits a game takes, then Start the same way
+   until the game takes one, then on to the ship select. Every frame as the main loop runs one (recorded, the panels,
+   the achievements, the high score table put back after the boot), none drawn. About 2,600 frames: a third of a
+   second. The replay of this game begins at this reset (replay.c: its game's first frame, the select) */
+static void quick_start(int player)
+{
+	uint16_t *const port = player ? &cave_board.in1 : &cave_board.in0;
+	unsigned taken_from = 0;
+	int phase = 0;    /* (0 the coins, 1 Start, 2 taken: on to the select) */
+
+	program_reset();
+	reset_asked = true;
+	service_held = 0;
+	free_play_reset();
+	hiscore_reset();
+	widgets_reset();
+	state_loaded = false;
+	crash_log_reset(options.slowdown, rom_set.version, options.save_high_scores ? hiscore_table() : NULL);
+	replay_reset();
+	game_watch_reset();
+	picture_wanted = false;
+	for (unsigned frame = 0; frame < QUICK_START_MOST; frame++)
+	{
+		const bool clean = !state_loaded && !cheats_any_on() && options.slowdown;
+		const bool held = frame % 12u < 6u;
+
+		if (frame > 0u && !program_frame_lagged() && ram_word(0x1017A6u) == MODE_SHIP_SELECT)
+			break;
+		cave_board.in0 = cave_board.in1 = 0xFFFFu;
+		if (frame > 0u && phase == 0 && credits_now() >= credits_needed())
+		{
+			phase = 1;
+			taken_from = credits_now();
+		}
+		if (phase == 1 && frame > 0u && credits_now() < taken_from)
+			phase = 2;
+		if (phase == 0 && held)
+			*port &= (uint16_t)~CAVE_COIN;
+		else if (phase == 1 && held)
+			*port &= (uint16_t)~CAVE_START;
+		crash_log_frame();
+		program_run_frame();
+		cave_sound_drop();
+		widgets_frame(clean);
+		game_watch_frame(clean);
+		achievements_frame(true);
+		stats_frame();
+		cheats_apply();
+		hiscore_frame(options.save_high_scores, !state_loaded);
+		replay_after_frame();
+		reset_asked = false;
+	}
+	free_play_reset();
+	ignore_held_inputs();    /* (the Start that began it, still held, chooses nothing at the select) */
+	video_latch_sprites();
+}
+
 /* The options' MAIN MENU: the board reset and kept at its start (it is not run while the main menu is up), the side
    panels' game forgotten; START GAME runs it from there, as the board switched on */
 static bool ask_replay, replay_over;    /* (a game over: the question; a replay at its end: stopped) */
@@ -2466,7 +2576,16 @@ int main(int argc, char **argv)
 					}
 				}
 				else
+				{
 					read_keys();
+					if (quick_start_wanted >= 0)
+					{
+						/* (a Start outside a game: the new game from a reset of its own, at its ship select) */
+						quick_start(quick_start_wanted);
+						quick_start_wanted = -1;
+						break;
+					}
+				}
 				picture_wanted = options.arcade_timing && count == frames - 1;
 				crash_log_frame();
 				program_run_frame();

@@ -6,6 +6,15 @@ notes). The release zip carries this file as `CHANGES.txt`.
 
 ## Unreleased
 
+### Changed
+- **Replays begin at their own game** (the owner's idea): a Start outside a game (the attract mode, the title, the
+  ranking after a game over) now resets the board and takes it straight to the ship select, unseen, in a quarter of
+  a second, so every game begins from a freshly switched-on board and its replay holds only that short way in.
+  Before, a replay held everything since the game was switched on, so one late in a session took a long while to
+  load. Now any replay loads in about a quarter of a second, however long you've been playing. A press of Start
+  during the warning screen goes straight to the ship select too. Older replays still play, the long way. The high
+  score table carries over as before (with SAVE HIGH SCORES on); the credits you put in are spent on the game.
+
 ### Fixed
 - **The chain's hits on the panels** (issue #10, LumenCrest): the game keeps its hits in BCD (25 hits as $25), and
   the panels read them as a plain number: 10 hits showed as 16, 99 as 153, and the game's best (MAX HIT) the same.

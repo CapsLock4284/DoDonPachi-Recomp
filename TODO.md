@@ -89,17 +89,21 @@ full, so no label or value may run into another.
       sprites: picture_wanted (at_screen_vblank's draw) left on from before; now off for the catch-up, those frames
       not drawn. 7,900 frames a second here (with the panels' bookkeeping). The owner
       had noticed replays slow to load too. Replays begun at their own game: the next item
-- [ ] **Replays from their own game, not the board's switch-on** (the owner, 07-12-2026: "maybe start a new replay
-      once you press the Start button"; to do after the players' issues open now): a replay holds every input since
-      the board's reset, so it plays the session's earlier games again before its own (#11's long load). A replay
-      needs the exact board at its start and a save state can't be carried to another run, so: each new game after
-      the first gets its own switch-on. As a game is started (a coin or Start after a game over), the board reset
-      quietly and the short way from the reset to the ship select (the boot, the warning, a coin and Start, about
-      2,600 frames) run unseen in a third of a second; the recording begins at that reset. Every replay short and
-      quick to load; the arcade's high score table put back after the reset as now. To decide with the owner first:
-      the board reset under the ship select, or the next game following the attract mode as a real cabinet's.
-      Old replays still played (the long way). DoDonPachi Recomp and ESP Ra.De. Recomp (the same replay.c);
-      DonPachi Recomp's replays checked to see if it needs it
+- [x] **Replays from their own game, not the board's switch-on** (the owner, 07-12-2026: "maybe start a new replay
+      once you press the Start button"; wanted in the next release, DonPachi Recomp's too). A replay needs the exact
+      board at its start and a save state can't be carried to another run, so each game gets its own switch-on:
+      main.c's quick_start, on a Start outside a game ($1017A5 bit 7, the attract mode and the ranking; or the mode 4,
+      the title with a credit in; not the test mode, its mode $C with the flag clear) with a credit or free play: the
+      board reset as F3, then run unseen with the port's own inputs, a coin every 12 frames (held 6) until the
+      credits a game takes, then Start the same way until one is taken, to the ship select, every frame as the main
+      loop's (recorded, the panels, achievements and stats, the high score table put back), none drawn. 1,469 frames
+      (0.25 s) whenever Start is pressed; the replay's game then begins at frame 1,468. Checked headless (a copy of
+      the path in a harness, tests/replay_check's way): five games started from the warning, the attract mode and
+      after game overs, each replay in step and the same at its end, its catch-up 0.25 s. Older replays play the
+      long way (LOADING THE REPLAY). The credits put in are spent on it (the board's are cleared by the reset)
+- [ ] **A game played by player 2 alone isn't offered as a replay** (found 07-12-2026 with the quick start's test):
+      its mode word reads 6 while it plays, and replay.c counts only 7 and 8 as a game played (rec.played), so its
+      game over asks nothing. DonPachi Recomp's game_mode.h has the modes 6 and 0 for this; to check DoDonPachi's
 - [x] **HQ MUSIC: a moment of the arcade's song first** (DonPachi Recomp #8, BPzeBanshee, 06-12-2026; LumenCrest
       there, 07-12-2026, heard it in DoDonPachi's sound test too): a track read whole as its song starts, the
       arcade's music heard meanwhile. 07-12-2026, as DonPachi Recomp's: the next song's track read ahead
