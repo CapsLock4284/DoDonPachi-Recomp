@@ -101,9 +101,13 @@ full, so no label or value may run into another.
       the path in a harness, tests/replay_check's way): five games started from the warning, the attract mode and
       after game overs, each replay in step and the same at its end, its catch-up 0.25 s. Older replays play the
       long way (LOADING THE REPLAY). The credits put in are spent on it (the board's are cleared by the reset)
-- [ ] **A game played by player 2 alone isn't offered as a replay** (found 07-12-2026 with the quick start's test):
-      its mode word reads 6 while it plays, and replay.c counts only 7 and 8 as a game played (rec.played), so its
-      game over asks nothing. DonPachi Recomp's game_mode.h has the modes 6 and 0 for this; to check DoDonPachi's
+- [x] **A game played by player 2 alone isn't offered as a replay** (found 07-12-2026 with the quick start's test):
+      the mode word is 7 for player 1 alone, 6 for player 2 alone and 0 for both (as DonPachi's; 0 also outside a
+      game, the lives telling), and replay.c counted only 7 and 8: player 2's game alone was never one, and a player
+      2 joining ended the recording there (mode 0). 07-12-2026: 7, 6, 8, or 0 with lives; the score the better of
+      the two, the ship and style the one playing's. Checked headless: player 1 then player 2 joining, recorded to
+      the game over (5,984; before, ended at 4,027), and player 2 alone (offered at 5,344): both in step, the same
+      at their ends
 - [x] **HQ MUSIC: a moment of the arcade's song first** (DonPachi Recomp #8, BPzeBanshee, 06-12-2026; LumenCrest
       there, 07-12-2026, heard it in DoDonPachi's sound test too): a track read whole as its song starts, the
       arcade's music heard meanwhile. 07-12-2026, as DonPachi Recomp's: the next song's track read ahead

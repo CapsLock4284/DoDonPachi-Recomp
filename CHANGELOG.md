@@ -4,6 +4,13 @@ What has changed in each release of DoDonPachi Recomp, newest first. Changes mad
 **Unreleased**; when a release is made, that section becomes its version (and is pasted into the GitHub release's
 notes). The release zip carries this file as `CHANGES.txt`.
 
+## Unreleased
+
+### Fixed
+- **Replays with player 2**: a game played by player 2 alone was never offered as a replay, and when player 2 joined
+  a game, its replay ended there. Now both are recorded to the real game over (the replay's score the better of the
+  two players').
+
 ## v0.10.0 (2026-12-07)
 
 ### Changed

@@ -7,7 +7,7 @@
  *    license:BSD-3-Clause
  *    The file (little endian):
  *      "DDREPLAY", the format (16 bits: 2; 1 before 25-11-2026, still played), the port's version (16 bytes), the date (20 bytes, "2026-11-18 18:40"),
- *      player 1's best score (32), the stage reached (8: 0-11), the ship (8), the style (8: 1 laser), its end (8: 1 a
+ *      the best score (32: either player's), the stage reached (8: 0-11), the ship (8), the style (8: 1 laser), its end (8: 1 a
  *      game over, 2 all clear: 2-6 cleared), the game's first frame (32: its ship select), the frames in all (32)
  *      the run's start: the slowdown (8: 1 on), the game's version (8), the high score table put back (8: 1), the VBLANK
  *      early (8: 1, program_set_vblank_lead; 0 in format 1), the EEPROM (64 words of 16), the high score table (100 bytes)
@@ -42,8 +42,10 @@
 
 #define FORMAT      2u    /* (2 from 25-11-2026: the VBLANK early; 1 played with it off) */
 #define CHECK_EVERY 600u        /* frames between checks (about 10 seconds) */
-#define GAME_MODE   0x1017A6u
-#define SCORE       0x10161Eu   /* player 1's (BCD long) */
+#define GAME_MODE   0x1017A6u   /* 7 player 1 playing alone, 6 player 2 alone, 0 both (and outside a game: the lives
+                                   tell), 8 the continue, $B the ship select */
+#define LIVES       0x101965u   /* player 1's (a byte; player 2's at +2) */
+#define SCORE       0x10161Eu   /* player 1's (BCD long; player 2's at +4, as SHIP's and STYLE's) */
 #define STAGE       0x101978u
 #define LOOP        0x10197Au
 #define SHIP        0x101754u
@@ -149,18 +151,24 @@ bool replay_after_frame(void)
 	}
 	if (!rec.on)
 		return false;
-	if (mode == 7u || mode == 8u)
+	/* (a game played: player 1 alone, player 2 alone, or both: mode 0 with lives; before, a player 2 joining ended
+	   the recording there, and player 2's game alone was never one) */
+	if (mode == 7u || mode == 6u || mode == 8u
+			|| (mode == 0u && (*cave_work_ram_byte(LIVES) || *cave_work_ram_byte(LIVES + 2u))))
 	{
 		const unsigned stage = word(STAGE), loop = word(LOOP);
+		const uint32_t step = mode == 6u ? 4u : 0u;    /* (player 2's alone: its score and ship) */
 
-		if (!rec.played)
+		if (!rec.played && mode != 8u)
 		{
-			rec.ship = (int)(word(SHIP) % 3u);
-			rec.laser = word(STYLE) == 1u;
+			rec.ship = (int)(word(SHIP + step) % 3u);
+			rec.laser = word(STYLE + step) == 1u;
 		}
 		rec.played = true;
 		if (bcd_long(SCORE) > rec.score)
 			rec.score = bcd_long(SCORE);
+		if (bcd_long(SCORE + 4u) > rec.score)
+			rec.score = bcd_long(SCORE + 4u);    /* (the best of the two) */
 		if (stage < 6u && loop < 2u && (int)(loop * 6u + stage) > rec.stage)
 			rec.stage = (int)(loop * 6u + stage);
 		if (loop == 1u && stage == 6u)
