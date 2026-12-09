@@ -2508,7 +2508,7 @@ int main(int argc, char **argv)
 			menu_open_front();    /* (the main menu first: the game waits at its start until START GAME) */
 	}
 	if (renderer_fell_back)
-		menu_notice("RENDERER: SOFTWARE");    /* (the others' notices go over it) */
+		menu_notice_for("RENDERER: SOFTWARE", 360);    /* (6 seconds; the others' notices go over it) */
 	if (data_extracted)
 		menu_notice("ROM DATA EXTRACTED");
 	else if (version_fell_back)
