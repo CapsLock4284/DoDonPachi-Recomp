@@ -146,6 +146,15 @@ full, so no label or value may run into another.
       Burn Alpha/Neo did; OGG/FLAC maybe later): the port seeing which song the game starts and playing the file
       instead, the game itself untouched. The player's own files, never in the repo. DoDonPachi too, if its home
       versions' music is shared the same way
+- [ ] **RetroArch's shaders** (DoDonPachi Recomp #12, ericlin2522-debug, 08-12-2026: "more CRT TV shaders and
+      filters, like spelunkomp"): RetroArch's slang presets (.slangp) drawn through librashader (its C API; MPL-2.0,
+      fine to link from this BSD-licensed port), as Spelunkomp does: a handful built in (CRT Geom, CRT Lottes, CRT
+      Guest, CRT Royale, scanlines, ...) and the player's own presets from a shaders folder beside the program (a
+      RetroArch shader pack dropped in whole). librashader needs OpenGL, Direct3D 11 or Vulkan, so the picture drawn
+      through one of those while a shader is on (SDL2's renderer has no shaders); our own CRT look and filters kept
+      as they are when none is. The presets' own licences (mostly GPL-2.0-or-later, some public domain or MIT) in
+      the downloads' notices. librashader is Rust: built for Windows and Linux into the release. Nothing taken from
+      Spelunkomp's code (GPL-3). Made once in the port and carried to DonPachi Recomp and ESP Ra.De. Recomp
 
 ## Next
 
