@@ -7,6 +7,10 @@ notes). The release zip carries this file as `CHANGES.txt`.
 ## Unreleased
 
 ### Fixed
+- **A crash at the start on old graphics cards** (Cave68kSDK #1): if the game ends before its first pictures with
+  a renderer other than SOFTWARE (as on the older cards CRT Emudriver supports), the next start uses SOFTWARE by
+  itself: it says RENDERER: SOFTWARE, ddonpach.log says why, and ddonpach.ini keeps it (SETTINGS > GRAPHICS > RENDERER sets
+  it back).
 - **Replays with player 2**: a game played by player 2 alone was never offered as a replay, and when player 2 joined
   a game, its replay ended there. Now both are recorded to the real game over (the replay's score the better of the
   two players').
