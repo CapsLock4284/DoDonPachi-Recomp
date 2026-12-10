@@ -13,10 +13,15 @@ full, so no label or value may run into another.
       into the ending, only 2-1 (area 6) is a stage. Checked: tests/loop2_watch (1-6 played again from a save state with
       loop2_check's rule held: 3 misses, a continue: not earned; 2 misses: earned as 2-1 begins); achievements_check
       as before
+- [ ] **The gadgets in TATE** (owner, 10-12-2026; LumenCrest's TATE play in DoDonPachi Recomp #13): with the picture
+      rotated for a monitor on its side, the side panels' gadgets have no room beside it and aren't shown. The owner's
+      plan: the left panel's gadgets above the picture and the right panel's below it (the screen's long side, where
+      the room is), laid out in rows to fit the width; the HELP and the achievement box with them
 - [x] **The achievements' descriptions** (DoDonPachi Recomp #13, LumenCrest, 09-12-2026; done 10-12-2026, all three
       games): the HELP gadget shows the chosen achievement's description, when it was earned, then the rule
       (menu.c item_help); a description longer than the page's 30 letters scrolls along its line (put_ticker_y:
-      28 letters at a time, a letter every 6 frames, 75 frames' pause at each end). Only ESP Ra.De. has such (4, up
+      28 letters at a time, a letter every 6 frames, 75 frames' pause at each end). The page's list 8 pixel lines
+      lower and 14 rows (were 15), so its first entry isn't against the EARNED line (the owner's look, 10-12-2026). Only ESP Ra.De. has such (4, up
       to 33 letters); DonPachi's and DoDonPachi's longest are 28. To see on the owner's PC
 - [x] **HQ MUSIC: the arcade's music first** (DonPachi Recomp #8, BPzeBanshee, 10-12-2026: v0.19.1 still had it; done
       10-12-2026): four songs begin with a short piece music_log left out (it logged pieces over 2 s): the ship select's

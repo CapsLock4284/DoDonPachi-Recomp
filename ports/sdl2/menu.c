@@ -147,6 +147,8 @@ static bool is_cheat(int item)
 
 #define REPLAYS_LISTED 100
 #define REPLAY_ROWS    15               /* shown at a time, scrolled with the choice */
+#define ACHIEVEMENT_ROWS 14             /* the achievements' (one fewer: a gap under the chosen one's description) */
+#define ACHIEVEMENT_GAP  8              /* (pixel lines between its EARNED line and the list: the owner, 10-12-2026) */
 
 static replay_info replays[REPLAYS_LISTED];
 static int replay_count, replay_chosen;
@@ -2016,7 +2018,7 @@ static void put_hints(uint32_t *out, const char *first, const char *second)
 /* the first of the cheats (or replays) shown (the list scrolled to keep the choice in it), and how many there are */
 static int cheats_first(int *total)
 {
-	const int rows = page == PAGE_CHEATS ? CHEAT_ROWS : REPLAY_ROWS;
+	const int rows = page == PAGE_CHEATS ? CHEAT_ROWS : page == PAGE_ACHIEVEMENTS ? ACHIEVEMENT_ROWS : REPLAY_ROWS;
 	const int cheats = item_count - 1, chosen = selected < cheats ? selected : cheats - 1;
 	int first = chosen - rows / 2;
 
@@ -2738,7 +2740,8 @@ void menu_draw(const uint32_t *game, uint32_t *out)
 		int y = (PANEL_TOP + ((page == PAGE_CHEATS || page == PAGE_REPLAYS) && cheats_total == 0 ? 8
 			: page == PAGE_REPLAY_MENU || page == PAGE_DELETE || page == PAGE_STATE_MENU || page == PAGE_STATE_DELETE
 			? 14 : page == PAGE_SAVE_REPLAY ? 9
-			: page == PAGE_UPDATE ? 19 : page == PAGE_EXTRACT ? 21 : 4)) * 8;
+			: page == PAGE_UPDATE ? 19 : page == PAGE_EXTRACT ? 21 : 4)) * 8
+			+ (page == PAGE_ACHIEVEMENTS ? ACHIEVEMENT_GAP : 0);
 
 		if (!listed && item_count > 1)
 		{
@@ -2762,7 +2765,8 @@ void menu_draw(const uint32_t *game, uint32_t *out)
 			char value[48];
 
 			if (listed && page != PAGE_CHEATS && index < cheats_total
-					&& (index < cheats_shown || index >= cheats_shown + REPLAY_ROWS))
+					&& (index < cheats_shown || index >= cheats_shown
+						+ (page == PAGE_ACHIEVEMENTS ? ACHIEVEMENT_ROWS : REPLAY_ROWS)))
 				continue;    /* (scrolled out of the list) */
 			if (page == PAGE_CHEATS && index < cheats_total
 					&& (index < cheats_shown || index >= cheats_shown + CHEAT_ROWS))
