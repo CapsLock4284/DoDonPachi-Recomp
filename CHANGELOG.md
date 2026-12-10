@@ -4,7 +4,7 @@ What has changed in each release of DoDonPachi Recomp, newest first. Changes mad
 **Unreleased**; when a release is made, that section becomes its version (and is pasted into the GitHub release's
 notes). The release zip carries this file as `CHANGES.txt`.
 
-## Unreleased
+## v0.10.2 (2026-12-10)
 
 ### Fixed
 - **HQ MUSIC: a blip of the arcade's music at a song's change** (LumenCrest, DonPachi Recomp #8): the first moment of
@@ -24,7 +24,8 @@ notes). The release zip carries this file as `CHANGES.txt`.
 ### Added
 - **The achievements' descriptions in the HELP gadget**: with an achievement chosen on the ACHIEVEMENTS page, the
   side panel's HELP shows what it asks for and when it was earned (LumenCrest's idea, DoDonPachi Recomp #13), and a
-  description too long for the page's line scrolls along it.
+  description too long for the page's line scrolls along it. The page's list sits a little lower, clear of
+  the EARNED line.
 
 ## v0.10.1 (2026-12-09)
 
