@@ -21,6 +21,7 @@ static struct
 	unsigned mode, lives, bombs, bomb_most, power, bees;
 	uint32_t next_extend;
 	bool flying, boss_music;
+	bool loop1_ended;    /* (1-6 cleared, the ending after it: only 2-1 comes next as a stage) */
 } last;
 
 void game_watch_reset(void)
@@ -59,6 +60,7 @@ void game_watch_frame(bool counts)
 		g->counts = true;
 		g->stage = g->cleared = -1;
 		last.lives = 0;
+		last.loop1_ended = false;
 	}
 	if (!counts)
 		g->counts = false;
@@ -76,6 +78,13 @@ void game_watch_frame(bool counts)
 		g->continued = g->continued_ever = true;
 	g->playing = mode == 7u;
 
+	/* after the first loop's ending, a game that didn't get the second loop ends with the loop at 1 and the stage at 5
+	   for a few seconds (2-6's numbers, in play: issue #13, the SECOND LOOP achievement earned there). Only 2-1 is
+	   the second loop's start */
+	if (last.loop1_ended && g->stage == -1 && area >= 0 && area != 6)
+		area = -1;
+	if (area == 6)
+		last.loop1_ended = false;
 	/* the stage: cleared as it moves on from it during play (to the next, or between the loops, the ending) */
 	if (area != g->stage)
 	{
@@ -90,6 +99,8 @@ void game_watch_frame(bool counts)
 				g->loop1_full_bees++;
 			if (g->stage == 11)
 				g->cleared_2_6 = true;
+			if (g->stage == 5 && area == -1)
+				last.loop1_ended = true;
 		}
 		if (area >= 0)
 			stage_begin(area);

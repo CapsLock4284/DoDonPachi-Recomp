@@ -2426,7 +2426,11 @@ int main(int argc, char **argv)
 			options.monitor, name ? name : "?", bounds.w, bounds.h);
 	}
 	if (window && options.fullscreen && options.exclusive)
+	{
+		fputs("window: exclusive full screen\n", stderr);    /* (a crash's log then shows how far the start came) */
+		fflush(stderr);
 		set_fullscreen();    /* (exclusive: at the desktop's mode, not the window's size) */
+	}
 	{
 		/* the one asked for (SDL falls back to another if it can't make it). auto: on Windows Direct3D 12, which
 		   PresentMon showed reaching the screen on its own ("independent flip", 1.4 ms after the present on the
@@ -2438,6 +2442,15 @@ int main(int argc, char **argv)
 #endif
 		if (driver)
 			SDL_SetHint(SDL_HINT_RENDER_DRIVER, driver);
+	}
+	if (window)
+	{
+		const char *const hint = SDL_GetHint(SDL_HINT_RENDER_DRIVER);
+
+		/* (before it is made: a start that crashes making it, on an old card's driver, shows which in the log) */
+		fprintf(stderr, "renderer: making %s (setting %s)\n", options.renderer == RENDERERS - 1 ? "software"
+			: hint ? hint : "SDL's choice", settings_renderer_names[options.renderer]);
+		fflush(stderr);
 	}
 	renderer = window ? SDL_CreateRenderer(window, -1,
 		options.renderer == RENDERERS - 1 ? SDL_RENDERER_SOFTWARE : SDL_RENDERER_ACCELERATED) : NULL;
