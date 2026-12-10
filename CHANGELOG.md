@@ -7,6 +7,9 @@ notes). The release zip carries this file as `CHANGES.txt`.
 ## Unreleased
 
 ### Fixed
+- **HQ MUSIC: a blip of the arcade's music at a song's change** (LumenCrest, DonPachi Recomp #8): the first moment of
+  each song was the arcade's. With HQ MUSIC on, the arcade's music is now never heard, except for a song the disc
+  hasn't (the Saturn's stage clear) and the ending's last part, as before.
 - **The test mode's settings lost** (as DonPachi Recomp #9): choosing a version whose ROM set isn't there (NO
   JAPANESE ROM SET) put the arcade's factory EEPROM on the board and then saved it over yours, the difficulty and the
   other test mode settings back to the factory's. Now your own EEPROM and high scores are put back.

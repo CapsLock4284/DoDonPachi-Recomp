@@ -33,4 +33,9 @@ void hq_songs_frame(bool on);
 /* The disc found, for the menu: "SATURN", "PLAYSTATION", "NO DISC FOUND", "WRONG DISC" */
 const char *hq_songs_status(void);
 
+/* Whether the music is kept quiet for the board's next sound: with HQ MUSIC on ('on') and a disc, always (the disc's
+   tracks play in its place; a moment of quiet while one is read), unless the song is one the disc hasn't, one whose
+   track couldn't be read, or the ending's arcade song after the disc's tracks */
+bool hq_songs_mute_arcade(bool on);
+
 #endif

@@ -1,14 +1,17 @@
 /**
  *    Name:        hq_songs.c
  *    Description: DoDonPachi's songs and the home versions' tracks they are (hq_songs.h)
- *    Version:     0.1.1
+ *    Version:     0.1.2
  *    Created:     02-12-2026
- *    Modified:    07-12-2026
+ *    Modified:    10-12-2026
  *
  *    license:BSD-3-Clause
  *    The song likely to come next is read before it is wanted (hq_music_prefetch: the ship select's stage 1, a
  *    stage's boss, the boss's next stage), so a song starts at once rather than after its track is read (DonPachi
- *    Recomp issue #8: several seconds from a .zip on a slow computer)
+ *    Recomp issue #8: several seconds from a .zip on a slow computer). With HQ MUSIC on and a disc, the music is never
+ *    the sound chip's (hq_songs_mute_arcade), except a song the disc hasn't (a stage cleared on the Saturn's) or whose
+ *    track couldn't be read, and the ending's end: the frame a song started in was heard as the arcade's (a blip at a
+ *    song's change, LumenCrest in DonPachi Recomp #8), and a sound not in the table would have been
  */
 #include "hq_songs.h"
 
@@ -208,6 +211,14 @@ void hq_songs_frame(bool on)
 		song_now = -1;
 		was_playing = false;
 	}
+}
+
+bool hq_songs_mute_arcade(bool on)
+{
+	if (!on || disc < 0)
+		return false;
+	/* (the arcade's for a song the disc hasn't, one whose track couldn't be read, and after the ending's tracks) */
+	return !(song_now >= 0 && song_now != SONG_CREDITS && !hq_music_covers() && !hq_music_reading());
 }
 
 const char *hq_songs_status(void)
