@@ -7,6 +7,9 @@ notes). The release zip carries this file as `CHANGES.txt`.
 ## Unreleased
 
 ### Fixed
+- **The test mode's settings lost** (as DonPachi Recomp #9): choosing a version whose ROM set isn't there (NO
+  JAPANESE ROM SET) put the arcade's factory EEPROM on the board and then saved it over yours, the difficulty and the
+  other test mode settings back to the factory's. Now your own EEPROM and high scores are put back.
 - **SECOND LOOP was earned without the second loop** (LumenCrest, #13): a game that ends after the first loop (no
   second loop earned) keeps the loop at 1 and the stage at 5 for a few seconds on its way out, and that read as 2-6
   in play. Now only 2-1 starts the second loop, as the game itself has it (checked: tests/loop2_watch).

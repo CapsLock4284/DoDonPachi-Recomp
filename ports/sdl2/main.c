@@ -1852,6 +1852,12 @@ static bool switch_version(int version)
 		if ((int)rom_set.version != was || !rom_set.program)
 			game_data_open(was, false);
 		program_switch();
+		/* (program_switch put the ROM set's EEPROM on the board for the game's reset: the player's own back, and its
+		   high scores, as a switch that works has them. Without it the next check saved the ROM set's over the
+		   player's file: DonPachi Recomp #9, button C's rapid fire and the test mode's settings gone after choosing a
+		   version whose ROM set isn't there) */
+		eeprom_open(options.eeprom[0] ? options.eeprom : NULL);
+		hiscores_open();
 		menu_notice(version ? "NO JAPANESE ROM SET" : "NO WORLD ROM SET");
 		return false;
 	}
