@@ -88,6 +88,8 @@ typedef struct
 	bool c_button_full_auto;    /* the test mode's "C BUTTON FULL-AUTO" set in the EEPROM: button C the game's own
 	                               auto-fire */
 	bool slowdown;              /* the arcade's slowdown: a busy frame takes two (cave/program.h) */
+	bool autobomb;              /* a bomb set off for a ship about to be shot down (autobomb.h): an assist, the game
+	                               not counted (false by default) */
 	/* [window] */
 	int scale;
 	bool fullscreen;

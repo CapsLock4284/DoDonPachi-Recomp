@@ -124,6 +124,7 @@ void settings_defaults(settings *s)
 	s->arcade_timing = false;
 	s->c_button_full_auto = true;
 	s->slowdown = true;
+	s->autobomb = false;
 	s->scale = 3;
 	s->fullscreen = false;
 	s->exclusive = false;
@@ -331,6 +332,8 @@ static bool take(settings *s, const char *section, const char *name, char *value
 			return parse_bool(value, &s->c_button_full_auto);
 		if (!SDL_strcasecmp(name, "slowdown"))
 			return parse_bool(value, &s->slowdown);
+		if (!SDL_strcasecmp(name, "autobomb"))
+			return parse_bool(value, &s->autobomb);
 		return false;
 	}
 	if (!SDL_strcasecmp(section, "window"))
@@ -675,7 +678,11 @@ const char *settings_save(const settings *s, const char *path)
 	fprintf(file, "c_button_full_auto = %s\n", bool_text(s->c_button_full_auto));
 	fputs("; the arcade's slowdown: when the screen is busy the board's 68000 can't finish a frame in time and the game\n"
 		"; runs slower, as on the real board (true); false: always full speed\n", file);
-	fprintf(file, "slowdown = %s\n\n", bool_text(s->slowdown));
+	fprintf(file, "slowdown = %s\n", bool_text(s->slowdown));
+	fputs("; true: a bomb is set off for you when your ship is about to be shot down, if it has one and it saves the\n"
+		"; ship (an assist: the game then counts for no high score, achievement or statistic); false (the default)\n",
+		file);
+	fprintf(file, "autobomb = %s\n\n", bool_text(s->autobomb));
 
 	fputs("[window]\n", file);
 	fputs("; the window's size, in times the game's 240 x 320\n", file);

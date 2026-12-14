@@ -9,6 +9,7 @@
 #include "cave/rom_set.h"
 #include "cave/sound.h"
 
+#include "../ports/sdl2/autobomb.c"
 #include "../ports/sdl2/crash_log.c"
 #include "../ports/sdl2/replay.c"
 

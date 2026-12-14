@@ -6,6 +6,22 @@ In this order; each goes to all three games (DonPachi, DoDonPachi, ESP Ra.De.): 
 in Cave68kSDK's port kit and drawing, the inputs in each port. New menu entries kept short: the menus are getting
 full, so no label or value may run into another.
 
+- [x] **AUTOBOMB** (DoDonPachi Recomp #14, BINJ2, 12-12-2026, wanted by the owner too; done 13-12-2026): DonPachi
+      Recomp's autobomb.c with DoDonPachi's memory: the records' +0 bit 15 (in play, cleared as the ship is shot down)
+      and +$24 (the bombs, a byte), and the bomb going off at $10C976 (bit 15; bit 0 set the laser's: $8101, $9101,
+      $9501 with the shot held into it; $8100 / $8300 a normal one), found by pressing a bomb in a test game with the
+      shot let go and held. As in DonPachi a frame with the shot let go makes the bomb a normal one (checked: held,
+      let go a frame, held again with the bomb: $8100). GAME OPTIONS > AUTOBOMB (off by default; `[game] autobomb`);
+      a game with it on counts for nothing (as a cheat). Checked headless: the test player over 12,000 frames, 9 ships
+      lost and 4 games without it, 4 lost (each with no bomb left) and 2 games with it, 19 bombs, none the laser's.
+      The menu's GAME OPTIONS page has 17 entries now: 10 pixel lines apart, the font's 8 and 2 between.
+      The owner's test: it never bombed. DonPachi's autobomb_frame left out any frame with program_change_pending(),
+      and DoDonPachi's look-ahead picture (main.c's look_ahead, FAST timing) leaves its state loaded and pending after
+      every frame, so it was always true (the headless test above has no look-ahead: it bombed there). Now only a
+      reset asked for is left out (main.c's reset_asked: a load would drop it); a pending state is no matter
+      (program_state_save keeps it). Checked in the port itself, built here and run headless with the test player:
+      3 ships lost over 9,000 frames, each with no bomb left, 12 bombs set off
+- [ ] **AUTOBOMB in ESP Ra.De.** (BINJ2, DoDonPachi Recomp #14): the same, with ESP Ra.De.'s memory
 - [x] **SECOND LOOP earned without the second loop** (DoDonPachi Recomp #13, LumenCrest, 09-12-2026; done
       10-12-2026): a game that doesn't get the second loop leaves 1-6's ending with GM_LOOP 1 and GM_STAGE 5 for about
       180 frames in play (mode 7) before its game over: gm_area() read 11 (2-6), and game_watch took it for a stage, so

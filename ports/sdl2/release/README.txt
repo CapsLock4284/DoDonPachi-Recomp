@@ -92,6 +92,9 @@ FEATURES
     score table, and each stage's score against your best for it
   - Difficulty (GAME OPTIONS > DIFFICULTY): the arcade's own, from EASY to VERY
     HARD, without going into the test menu (it takes effect after F3 or a restart)
+  - Autobomb (GAME OPTIONS > AUTOBOMB, off by default): a bomb goes off for you
+    when your ship is about to be hit, if you have one and it saves the ship.
+    An assist: a game with it on counts for no high score or achievement
   - A CRT look (SETTINGS > GRAPHICS > CRT): a curved arcade screen with its
     scanlines, phosphor stripes and glow, from 10% to 100%, with its curve set
     on its own in CRT CURVE

@@ -62,6 +62,7 @@
  *          MAIN MENU (the game reset); the game waits at its start while it is up, and runs from there with START GAME.
  */
 #include "achievements.h"
+#include "autobomb.h"
 #include "crash_log.h"
 #include "layer_filter.h"
 #include "file_save.h"
@@ -224,6 +225,7 @@ static void hotkeys(void)
 				reset_asked = true;
 				service_held = 0;
 				free_play_reset();
+				autobomb_reset();
 				hiscore_reset();
 				widgets_reset();
 				training_on = false;
@@ -1554,6 +1556,7 @@ static void state_action(bool save)
 		return;
 	}
 	program_state_load(slots[state_slot].state);
+	autobomb_reset();    /* (a bomb it planned for the next frame: not this state's) */
 	widgets_load(slots[state_slot].panels);    /* (the panels' bees and the rest as they were saved: issue #9) */
 	hiscore_state_loaded();    /* (the file's table back: no high score from this game) */
 	crash_log_not_replayable("a save state was put back");
@@ -1570,6 +1573,7 @@ static void state_action(bool save)
 	else
 	{
 		free_play_reset();
+		autobomb_reset();
 		video_latch_sprites();
 		draw_picture();
 		if (audio)
@@ -1599,6 +1603,7 @@ static void menu_reset(void)
 	reset_asked = true;
 	service_held = 0;
 	free_play_reset();
+	autobomb_reset();
 	hiscore_reset();
 	widgets_reset();
 	training_on = false;
@@ -1624,6 +1629,7 @@ static void quick_start(int player)
 	reset_asked = true;
 	service_held = 0;
 	free_play_reset();
+	autobomb_reset();
 	hiscore_reset();
 	widgets_reset();
 	state_loaded = false;
@@ -1663,6 +1669,7 @@ static void quick_start(int player)
 		reset_asked = false;
 	}
 	free_play_reset();
+	autobomb_reset();
 	ignore_held_inputs();    /* (the Start that began it, still held, chooses nothing at the select) */
 	video_latch_sprites();
 }
@@ -1692,6 +1699,7 @@ static void menu_main_menu(void)
 	reset_asked = true;
 	service_held = 0;
 	free_play_reset();
+	autobomb_reset();
 	hiscore_reset();
 	widgets_reset();
 	training_on = false;
@@ -1711,6 +1719,7 @@ static int training_retry_frames;         /* a miss seen: frames until the game 
 static void training_shown(void)
 {
 	free_play_reset();
+	autobomb_reset();
 	video_latch_sprites();
 	draw_picture();
 	if (audio)
@@ -1758,6 +1767,7 @@ static bool menu_training(void)
 	if (kept >= 0)
 	{
 		program_state_load(training_kept[kept].state);
+		autobomb_reset();    /* (a bomb it planned for the next frame: not this state's) */
 		hiscore_state_loaded();
 	}
 	else
@@ -1810,6 +1820,7 @@ static void menu_retry_training(void)
 	if (!training_now || !training_now->state)
 		return;
 	program_state_load(training_now->state);
+	autobomb_reset();    /* (a bomb it planned for the next frame: not this state's) */
 	hiscore_state_loaded();
 	widgets_retried();    /* (the panels' bees and the rest from the place again) */
 	training_shown();
@@ -1957,6 +1968,7 @@ static bool menu_play_replay(const char *file)
 	reset_asked = true;
 	service_held = 0;
 	free_play_reset();
+	autobomb_reset();
 	widgets_reset();
 	training_on = false;
 	state_loaded = false;
@@ -2658,6 +2670,15 @@ int main(int argc, char **argv)
 						break;
 					}
 				}
+				if (options.autobomb && !replay_playing() && !reset_asked)
+				{
+					/* (before the inputs are kept: a replay has its presses as the player's own. Not with a reset
+					   asked for: autobomb.h) */
+					const Uint64 look_began = SDL_GetPerformanceCounter();
+
+					autobomb_frame(true);
+					spend(SPENT_LOOK_AHEAD, look_began);
+				}
 				picture_wanted = options.arcade_timing && count == frames - 1;
 				crash_log_frame();
 				program_run_frame();
@@ -2680,6 +2701,8 @@ int main(int argc, char **argv)
 					state_loaded = true;    /* (an assist: the game doesn't count) */
 					crash_log_not_replayable("a cheat was on");
 				}
+				if (options.autobomb && !replay_playing())
+					state_loaded = true;    /* (an assist too: no high score, achievement or statistic) */
 				if (replay_playing())
 				{
 					hiscore_frame(replay_has_table, false);    /* (the table as the recording had it put back) */
@@ -2689,7 +2712,7 @@ int main(int argc, char **argv)
 				else
 				{
 					hiscore_frame(options.save_high_scores, !state_loaded);
-					if (state_loaded && !cheats_any_on() && hiscore_between_games())
+					if (state_loaded && !cheats_any_on() && !options.autobomb && hiscore_between_games())
 					{
 						state_loaded = false;      /* (a new game: its scores are kept again) */
 						hiscore_game_not_kept();    /* (the table as the file has it: none of that game's scores) */

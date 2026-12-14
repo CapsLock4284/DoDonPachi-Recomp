@@ -4,6 +4,15 @@ What has changed in each release of DoDonPachi Recomp, newest first. Changes mad
 **Unreleased**; when a release is made, that section becomes its version (and is pasted into the GitHub release's
 notes). The release zip carries this file as `CHANGES.txt`.
 
+## Unreleased
+
+### Added
+- **AUTOBOMB** (GAME OPTIONS, off by default; BINJ2's request, #14): a bomb set off for you when your ship is about
+  to be shot down, if one is left and it really saves the ship, as DonPachi Recomp has it. The game is looked at a few
+  frames ahead (it plays the same each time), so the bomb goes off only when it's needed. It's a normal bomb, not the
+  laser's (the shot is let go for a frame first, if there is time). A game played with it on counts for no high
+  score, achievement or statistic, as with a cheat.
+
 ## v0.10.2 (2026-12-10)
 
 ### Fixed

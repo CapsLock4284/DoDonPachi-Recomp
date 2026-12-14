@@ -7,6 +7,7 @@
  *    license:BSD-3-Clause
  */
 #include "crash_log.h"
+#include "autobomb.h"
 
 #include "cave/machine.h"
 #include "cave/program.h"
@@ -124,8 +125,8 @@ static void write_crash(void)
 	if (written)
 		return;
 	written = true;
-	fprintf(stderr, "  board frame %llu, %lu frames since the reset\n", (unsigned long long)cave_board.frame,
-		(unsigned long)run.count);
+	fprintf(stderr, "  board frame %llu, %lu frames since the reset%s\n", (unsigned long long)cave_board.frame,
+		(unsigned long)run.count, autobomb_looking() ? " (autobomb looking ahead)" : "");
 	strftime(name, sizeof(name), "ddonpach_crash_%Y%m%d_%H%M%S.inp", localtime(&now));
 	snprintf(path, sizeof(path), "%s%s", folder, name);
 	if (run.eeprom_taken && (file = fopen(path, "wb")) != NULL)

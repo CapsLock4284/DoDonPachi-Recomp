@@ -142,7 +142,7 @@ if(SDL2_FOUND)
 	set(CHDR_WANT_TESTS OFF CACHE BOOL "" FORCE)
 	add_subdirectory(runtime/port/third_party/libchdr EXCLUDE_FROM_ALL)
 	add_executable(ddonpach WIN32 ports/sdl2/main.c ports/sdl2/settings.c ports/sdl2/pads.c ports/sdl2/rom_drop.c
-		ports/sdl2/crash_log.c ports/sdl2/menu.c ports/sdl2/hiscore.c
+		ports/sdl2/crash_log.c ports/sdl2/autobomb.c ports/sdl2/menu.c ports/sdl2/hiscore.c
 		ports/sdl2/widgets.c ports/sdl2/training.c ports/sdl2/replay.c
 		ports/sdl2/hitbox.c ports/sdl2/game_watch.c ports/sdl2/achievements.c ports/sdl2/stats.c
 		ports/sdl2/own_cheats.c ports/sdl2/ui_sound.c ports/sdl2/playtest.c

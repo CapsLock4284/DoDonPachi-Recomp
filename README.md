@@ -230,6 +230,14 @@ MAME's cheat file for DoDonPachi (`cheats/ddonpach.xml` beside the program, from
 cheats are listed after them. A game with a cheat on counts for nothing: no high scores, stage bests, achievements,
 statistics or replay.
 
+AUTOBOMB (GAME OPTIONS, off by default; `[game] autobomb` in `ddonpach.ini`): a bomb is set off for you when your ship
+is about to be shot down, if it has one and the bomb really saves it, as in DonPachi Recomp. The game plays the same
+each time, so before each frame of play the port runs the next few frames unseen with your inputs as they are; if
+the ship is shot down there, it tries them again with the bomb pressed now, and presses it for real only if the ship
+lives through them that way (then puts the game back as it was). It sets off a normal bomb, all around the ship:
+where the shot is held into the laser, it lets the shot go for one frame first if there is time. An assist: a game
+with it on counts for no high scores, stage bests, achievements or statistics.
+
 The menus have sounds of the game's own (its ship select's cursor and choice, and a short one for going back), and
 an achievement earned plays the extra life's; at the game's own levels, under VOLUME as the game is.
 

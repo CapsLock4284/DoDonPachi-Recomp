@@ -92,6 +92,7 @@ enum
 	ITEM_STATE_SAVE_HERE, ITEM_STATE_LOAD_IT, ITEM_STATE_RENAME, ITEM_STATE_DELETE, ITEM_STATE_DELETE_YES,
 	                              /* a save state's slot chosen (issue #7) */
 	ITEM_HQ_MUSIC, ITEM_EXTRACT_MUSIC,    /* the sound's: the home versions' music (hq_songs.h), a disc's copied */
+	ITEM_AUTOBOMB,                /* the game options': a bomb set off for a ship about to be shot down (autobomb.h) */
 	ITEM_FAST_FORWARD_KEY = 90,   /* the hotkeys (both players': [hotkeys]): fast forward, save state, load state */
 	ITEM_SAVE_STATE_KEY, ITEM_LOAD_STATE_KEY, ITEM_SLOT_PREVIOUS_KEY, ITEM_SLOT_NEXT_KEY,
 	ITEM_ACTION = 100,            /* + an action: a player's key and button for it */
@@ -113,7 +114,7 @@ static const char *const item_labels[] = {
 	"STOP REPLAY", "HITBOX", "AURA", "ACHIEVEMENTS", "STATISTICS", "UPDATE", "YES, UPDATE", "NOT NOW",
 	"CHECK FOR UPDATES", "DIFFICULTY", "SOUND", "MUSIC", "EFFECTS", "VOICES", "SPEED", "BULLETS", "VERSION: WORLD",
 	"BY LAYER", "MONITOR", "CRT CURVE", "OPPOSITE DIRS", "BACKGROUND DIM", "SAVE HERE", "LOAD", "RENAME", "DELETE",
-	"YES, DELETE IT", "HQ MUSIC", "EXTRACT MUSIC"
+	"YES, DELETE IT", "HQ MUSIC", "EXTRACT MUSIC", "AUTOBOMB"
 };
 
 static const char *const action_labels[ACTIONS] = {
@@ -326,7 +327,8 @@ static void build_items(void)
 	else if (page == PAGE_GAME)
 	{
 		static const int game_items[] = { ITEM_DIFFICULTY, ITEM_TIMING, ITEM_HITBOX, ITEM_AURA, ITEM_BULLETS,
-			ITEM_FREE_PLAY, ITEM_HIGH_SCORES, ITEM_SKIP_WARNING, ITEM_FRONT_AT_START, ITEM_CHECK_UPDATES, ITEM_SLOWDOWN, ITEM_AUTO_FIRE, ITEM_FAST_SPEED, ITEM_TEST_MODE, ITEM_CHEATS, ITEM_BACK };
+			ITEM_FREE_PLAY, ITEM_HIGH_SCORES, ITEM_SKIP_WARNING, ITEM_FRONT_AT_START, ITEM_CHECK_UPDATES, ITEM_SLOWDOWN,
+			ITEM_AUTO_FIRE, ITEM_AUTOBOMB, ITEM_FAST_SPEED, ITEM_TEST_MODE, ITEM_CHEATS, ITEM_BACK };
 
 		for (size_t index = 0; index < sizeof(game_items) / sizeof(game_items[0]); index++)
 			if (!(front && game_items[index] == ITEM_TEST_MODE))    /* (no game running to hold the switch for) */
@@ -516,6 +518,9 @@ static void change(int item, int step, bool wrap)
 	case ITEM_AUTO_FIRE:
 		in_use->c_button_full_auto = file->c_button_full_auto = !in_use->c_button_full_auto;
 		host.apply_auto_fire();
+		break;
+	case ITEM_AUTOBOMB:
+		in_use->autobomb = file->autobomb = !in_use->autobomb;
 		break;
 	case ITEM_DIFFICULTY:
 	{
@@ -1853,6 +1858,9 @@ static void item_value(int item, char *out, size_t size)
 	case ITEM_AUTO_FIRE:
 		snprintf(out, size, "%s", s->c_button_full_auto ? "ON" : "OFF");
 		break;
+	case ITEM_AUTOBOMB:
+		snprintf(out, size, "%s", s->autobomb ? "ON" : "OFF");
+		break;
 	case ITEM_DIFFICULTY:
 	{
 		static const char *const names[4] = { "NORMAL", "EASY", "HARD", "VERY HARD" };
@@ -2364,6 +2372,9 @@ static const char *item_help(int item)
 	case ITEM_AUTO_FIRE:
 		return "THE BOARD'S OWN AUTO FIRE ON THE C BUTTON (THE TEST MODE'S SETTING). TAKES EFFECT AFTER A RESET (F3) "
 			"OR RESTART.";
+	case ITEM_AUTOBOMB:
+		return "A BOMB GOES OFF FOR YOU WHEN YOUR SHIP IS ABOUT TO BE HIT, IF ONE IS LEFT AND IT SAVES THE SHIP. AN "
+			"ASSIST: THE GAME COUNTS FOR NO HIGH SCORE, ACHIEVEMENT OR STATISTIC.";
 	case ITEM_TIMING:
 		return "FAST: LESS INPUT LAG THAN THE ARCADE. ARCADE: THE BOARD'S OWN TIMING, AS ON THE REAL MACHINE.";
 	case ITEM_FREE_PLAY:
@@ -2731,7 +2742,7 @@ void menu_draw(const uint32_t *game, uint32_t *out)
 		put_centre(out, PANEL_TOP + 2, "KEY / GAMEPAD", GREY);
 	}
 	{
-		/* the entries, in pixel lines: 16 apart, the controls page's 12 (18 of them), the game options' 11 (16 of them,
+		/* the entries, in pixel lines: 16 apart, the controls page's 12 (18 of them), the game options' 11 (17 of them,
 		   their note above the hints), the graphics page's 14 */
 		const bool listed = page == PAGE_CHEATS || page == PAGE_REPLAYS || page == PAGE_ACHIEVEMENTS || page == PAGE_STATS
 			|| page == PAGE_STATES;
